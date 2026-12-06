@@ -5,9 +5,9 @@ Bộ web gồm 2 file:
 | File | Là gì | Đặt ở đâu |
 |---|---|---|
 | `Code.gs` | Máy chủ: lưu đề, học sinh, điểm; gọi Gemini chấm bài | Apps Script của một Google Sheet |
-| `index.html` | Giao diện cho học sinh và giáo viên | GitHub Pages, repo `vietptrung-creator/final-speaking-test` |
+| `index.html`, `config.js` | Giao diện cho học sinh và giáo viên | GitHub Pages, repo `vietptrung-creator/final-speaking-test` |
 
-Khi `index.html` chưa có link máy chủ, web chạy **bản xem thử** (dữ liệu mẫu, AI chấm giả lập). Lu mở thử trước để làm quen.
+File `demo.html` là **bản xem thử** (dữ liệu mẫu, AI chấm giả lập) để Lu làm quen giao diện: `https://vietptrung-creator.github.io/final-speaking-test/demo.html`.
 
 ---
 
@@ -30,18 +30,14 @@ Khi `index.html` chưa có link máy chủ, web chạy **bản xem thử** (dữ
 
 > ⚠ Mỗi lần sửa `Code.gs`, Lu phải vào **Triển khai → Quản lý các bản triển khai → ✎ → Phiên bản: Phiên bản mới → Triển khai** thì thay đổi mới có hiệu lực. Link `/exec` vẫn giữ nguyên.
 
-## Bước 3. Đưa giao diện lên GitHub Pages
+## Bước 3. Gắn link máy chủ vào web
 
-1. Mở `index.html` bằng Notepad (hoặc VS Code), tìm dòng:
+1. Vào repo `vietptrung-creator/final-speaking-test` trên GitHub, mở file `config.js`, bấm ✎ (Edit).
+2. Dán link `/exec` vào giữa hai dấu nháy:
    ```
-   const API_URL = '';
+   window.SPEAKING_API_URL = 'https://script.google.com/macros/s/AKfy.../exec';
    ```
-   Dán link `/exec` vào giữa hai dấu nháy, ví dụ:
-   ```
-   const API_URL = 'https://script.google.com/macros/s/AKfy.../exec';
-   ```
-2. Tải `index.html` lên repo `vietptrung-creator/final-speaking-test` (thay file cũ).
-3. Link web sẽ là: `https://vietptrung-creator.github.io/final-speaking-test/` (GitHub Pages của repo phải đang bật, nhánh `main`).
+3. Bấm **Commit changes**. Sau khoảng 1 phút, web chạy ở: `https://vietptrung-creator.github.io/final-speaking-test/`
    - Link cho giáo viên: thêm `#admin` ở cuối để mở sẵn tab Giáo viên.
 
 ## Bước 4. Lấy Gemini API key (miễn phí)
@@ -60,6 +56,7 @@ Khi `index.html` chưa có link máy chủ, web chạy **bản xem thử** (dữ
 2. **👥 Học sinh → ＋ Nhập danh sách:** dán từ Excel 3 cột `Lớp | STT | Họ và tên`.
    - Web tự tạo tài khoản dạng `11a7_05` với mật khẩu 6 số. Học sinh phải đổi mật khẩu ở lần đăng nhập đầu.
    - Bấm **🖨 In phiếu tài khoản** để in phiếu cắt phát cho từng em.
+   - Ô đăng nhập hiện các lớp **11A7, 12A4, 12A6, 12A8**. Muốn đổi, vào **Cài đặt → Các lớp hiện ở ô đăng nhập**.
 3. **📝 Đề thi → ＋ Tạo đề mới:**
    - Dán nguyên văn đề vào ô **Nhập nhanh**, bấm **🤖 Tách đề**. AI tự điền câu hỏi Social interaction, các thẻ chủ đề và câu hỏi thảo luận.
    - Lu kiểm tra lại, rồi viết **Hướng chấm của GV** cho từng phần (ý bắt buộc, từ vựng, cấu trúc cần có, điều cần trừ). AI sẽ ưu tiên hướng chấm này.
@@ -78,7 +75,7 @@ Nếu chỉ dùng tài khoản do Lu cấp thì bỏ qua bước này.
    - Loại: **Web application**.
    - Mục **Authorized JavaScript origins** thêm: `https://vietptrung-creator.github.io`
    - Bấm **Create** rồi chép **Client ID** (đuôi `.apps.googleusercontent.com`).
-4. Trên web: **Cài đặt**, dán Client ID, tick **Cho học sinh tự tạo tài khoản bằng Google**, nhập danh sách lớp (ví dụ `11A7, 12A4, 12A6, 12A8`), rồi bấm Lưu.
+4. Trên web: **Cài đặt**, dán Client ID, tick **Cho học sinh tự tạo tài khoản bằng Google**, rồi bấm Lưu.
 
 Lần đầu đăng nhập Google, học sinh chọn lớp rồi chọn tên mình trong danh sách. Nếu tên chưa có, em tự nhập họ tên. Nếu có em chọn nhầm tên bạn khác, Lu vào **Học sinh → ✎**, xoá ô email để huỷ liên kết.
 
@@ -88,7 +85,7 @@ Lần đầu đăng nhập Google, học sinh chọn lớp rồi chọn tên mì
 
 **Học sinh**
 
-1. Mở link, đăng nhập, bấm **Làm bài**.
+1. Mở link, **chọn lớp**, **chọn tên** của mình, nhập mật khẩu rồi bấm **Làm bài**.
 2. **File 1 – Social interaction:** đọc các câu hỏi rồi trả lời trong một lần ghi âm.
 3. **File 2 – Topic presentation:** web bốc thăm ngẫu nhiên một thẻ. Em trình bày, rồi trả lời câu hỏi thảo luận trong cùng một lần ghi âm.
 4. Em có thể ghi âm trực tiếp trên web hoặc chọn file có sẵn (mp3, m4a, wav…), rồi bấm **Nộp bài**. Nếu bật "AI tự chấm", AI chấm ngay sau khi em nộp.
@@ -125,7 +122,7 @@ Lần đầu đăng nhập Google, học sinh chọn lớp rồi chọn tên mì
 
 | Thông báo | Cách xử lý |
 |---|---|
-| Không kết nối được máy chủ | Kiểm tra `API_URL` trong `index.html`. Bản triển khai phải để "Bất kỳ ai". |
+| Web chưa kết nối máy chủ / Không kết nối được máy chủ | Kiểm tra link trong `config.js`. Bản triển khai phải để "Bất kỳ ai". |
 | Chưa chạy hàm setup() | Mở Apps Script, chạy hàm `setup`. |
 | QUOTA: Gemini báo vượt giới hạn | Gói miễn phí hết lượt tạm thời. Đợi 1–2 phút hoặc tăng thời gian nghỉ trong Cài đặt. |
 | Gemini lỗi 404 / model not found | Vào Cài đặt, bấm "Kiểm tra key…" rồi chọn model khác trong danh sách. |

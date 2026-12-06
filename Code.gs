@@ -1,6 +1,6 @@
 /************************************************************
  * SPEAKING AI – Backend (Google Apps Script, gắn với Google Sheet)
- * Chấm bài nói tiếng Anh lớp 11–12 bằng Gemini · THPT Ba Chúc
+ * Chấm bài nói tiếng Anh lớp 11–12 bằng Gemini
  *
  * Cài đặt: xem file HUONG_DAN.md
  *  1. Tạo Google Sheet mới → Tiện ích mở rộng → Apps Script → dán file này.
@@ -22,13 +22,13 @@ const SHEETS = {
 };
 
 const DEFAULT_SETTINGS = {
-  title: 'Speaking AI – THPT Ba Chúc',
+  title: 'Final Speaking Test',
   googleClientId: '',
   allowSelfRegister: '1',
   autoGrade: '1',
   delaySec: '20',
   model: 'gemini-flash-latest',
-  lopDangKy: '',
+  lopDangKy: '11A7, 12A4, 12A6, 12A8',
   adminHash: '',
   adminSalt: ''
 };
@@ -203,12 +203,21 @@ const API = {
   /* ---------- công khai ---------- */
   config: () => {
     const s = settings_();
-    return { title: s.title, googleClientId: s.googleClientId, allowSelfRegister: s.allowSelfRegister === '1', classes: classList_() };
+    return { title: s.title, googleClientId: s.googleClientId, allowSelfRegister: s.allowSelfRegister === '1',
+             classes: loginClasses_(), loginClasses: loginClasses_() };
+  },
+
+  classStudents: (r) => {
+    const lop = up_(r.lop);
+    if (!lop) return [];
+    return readAll_(SHEETS.HS).filter(h => h.lop === lop && h.passHash)
+      .map(h => ({ id: h.id, stt: h.stt, hoTen: h.hoTen })).sort(bySTT_);
   },
 
   login: (r) => {
+    const all = readAll_(SHEETS.HS);
     const u = String(r.username || '').trim().toLowerCase();
-    const h = readAll_(SHEETS.HS).find(x => String(x.username).toLowerCase() === u);
+    const h = r.hsId ? all.find(x => x.id === r.hsId) : all.find(x => String(x.username).toLowerCase() === u);
     if (!h || !h.passHash || hash_(String(r.password || ''), h.salt) !== h.passHash) {
       Utilities.sleep(700);
       throw new Error('Sai tài khoản hoặc mật khẩu.');
@@ -234,7 +243,7 @@ const API = {
     if (h) return { token: newToken_({ role: 'hs', id: h.id }), user: pubHs_(h) };
     if (s.allowSelfRegister !== '1') throw new Error('Tài khoản Google này chưa được thầy cô cấp quyền. Em hãy đăng nhập bằng tài khoản được cấp.');
     const reg = newToken_({ role: 'reg', email: email, name: info.name || '' });
-    return { needRegister: true, regToken: reg, email: email, name: info.name || '', classes: classList_() };
+    return { needRegister: true, regToken: reg, email: email, name: info.name || '', classes: loginClasses_() };
   },
 
   googleClassList: (r) => {
@@ -989,6 +998,11 @@ function classList_() {
   readAll_(SHEETS.HS).forEach(h => { if (h.lop) set[h.lop] = 1; });
   splitList_(settings_().lopDangKy).forEach(l => { set[up_(l)] = 1; });
   return Object.keys(set).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+}
+
+function loginClasses_() {
+  const ls = splitList_(settings_().lopDangKy).map(up_);
+  return ls.length ? ls : classList_();
 }
 
 function classFolder_(lop) {
