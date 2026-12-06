@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaking AI</title>
+<style>
+:root{
+  --blue:#1d4ed8; --blue2:#2563eb; --navy:#1e3a8a; --red:#e11d48; --green:#059669; --amber:#d97706;
+  --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#eef3fb; --card:#fff; --soft:#e8efff;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:linear-gradient(180deg,#eaf1fd 0,#f6f8fc 400px);min-height:100vh;font-size:15px}
+button,input,select,textarea{font-family:inherit;font-size:15px}
+header{background:linear-gradient(90deg,var(--navy),var(--blue2));color:#fff;padding:14px 20px 0;box-shadow:0 2px 0 #fbbf24}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1280px;margin:0 auto;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:22px;flex:none}
+.brand b{font-size:19px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{opacity:.85}
+#topRight{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+nav{display:flex;gap:4px;max-width:1280px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:0;color:#fff;padding:11px 16px;border-radius:14px 14px 0 0;font-weight:bold;cursor:pointer;white-space:nowrap;opacity:.92}
+nav button.on{background:#fff;color:var(--blue);opacity:1}
+main{max-width:1280px;margin:0 auto;padding:18px 14px 120px}
+.card{background:var(--card);border-radius:18px;box-shadow:0 2px 12px rgba(30,58,138,.07);border:1px solid #e6ecf7;padding:18px;margin-bottom:14px}
+.narrow{max-width:760px;margin-left:auto;margin-right:auto}
+h2{margin:0 0 6px;font-size:21px} h3{margin:16px 0 8px;font-size:17px;color:var(--navy)}
+.muted{color:var(--muted)} .sm{font-size:13px} .center{text-align:center}
+.hint{color:var(--muted);font-size:13.5px;margin:6px 0}
+label{display:block;margin:10px 0;font-weight:bold;font-size:14px}
+label input:not([type=checkbox]),label select,label textarea{display:block;width:100%;margin-top:5px;font-weight:normal}
+input,select,textarea{border:1px solid #cbd5e1;border-radius:11px;padding:10px 12px;background:#fff;color:var(--ink)}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #93c5fd;border-color:var(--blue2)}
+label.check{display:flex;gap:8px;align-items:center;font-weight:normal}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:bold;cursor:pointer;background:#e2e8f0;color:var(--ink);white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--blue);color:#fff} .btn.red{background:var(--red);color:#fff}
+.btn.green{background:var(--green);color:#fff} .btn.soft{background:var(--soft);color:var(--blue)}
+.btn.ghost{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.btn.line{background:#fff;border:1px solid var(--line)}
+.btn.sm{padding:7px 11px;font-size:13.5px;border-radius:10px} .btn.full{width:100%}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .row.end{justify-content:flex-end} .row.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px} .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar select{max-width:320px}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:bold;white-space:nowrap}
+.b-gray{background:#f1f5f9;color:#475569}.b-amber{background:#fef3c7;color:#92400e}.b-blue{background:#dbeafe;color:#1e40af}
+.b-green{background:#d1fae5;color:#065f46}.b-red{background:#ffe4e6;color:#9f1239}
+.alert{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px 12px;margin:10px 0}
+.alert.red{background:#fff1f2;border-color:#fecdd3;color:#9f1239}.alert.warn{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{background:#f1f5f9;border-radius:99px;padding:4px 10px;font-size:13px}.chip.warn{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}
+/* auth */
+.auth{max-width:430px;margin:30px auto}
+.seg{display:flex;background:#f1f5f9;border-radius:12px;padding:4px;margin:12px 0}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:bold;cursor:pointer;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);margin:16px 0}.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+.gbtn{display:flex;justify-content:center;min-height:44px}
+.demo{background:#fefce8;border:1px dashed #facc15;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:14px}
+/* student */
+.exams{display:grid;gap:12px}
+.exam-it{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.steps{display:flex;gap:6px;margin-bottom:12px}.steps span{flex:1;text-align:center;padding:8px;border-radius:10px;background:#f1f5f9;color:var(--muted);font-weight:bold;font-size:13.5px}
+.steps span.on{background:var(--blue);color:#fff}.steps span.done{background:#d1fae5;color:#065f46}
+ol.qs{padding-left:22px;line-height:1.6;font-size:16px}
+.topic-card{border:2px solid #c7d2fe;background:linear-gradient(135deg,#eef2ff,#fff);border-radius:16px;padding:16px;margin:10px 0}
+.tc-no{display:inline-block;background:var(--blue);color:#fff;border-radius:99px;padding:3px 12px;font-weight:bold;font-size:13px}
+.tc-topic{font-size:19px;font-weight:bold;margin:8px 0}
+.rec{border:1px dashed #94a3b8;border-radius:14px;padding:14px;margin:14px 0;background:#f8fafc}
+.rec-ctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.rec-time{font-family:monospace;font-size:20px;font-weight:bold}
+.rec-alt{margin-top:8px;font-size:14px;color:var(--muted)}
+.link{color:var(--blue);text-decoration:underline;cursor:pointer;display:inline;font-weight:normal}
+.rec-ok{margin-top:10px;color:var(--green);font-weight:bold}.rec-ok audio{display:block;width:100%;margin-top:6px}
+.pulse{animation:pl 1.2s infinite}@keyframes pl{50%{box-shadow:0 0 0 8px rgba(225,29,72,.18)}}
+.big-ok{font-size:54px}
+.score-big{font-size:40px;font-weight:bold;color:var(--blue)}
+/* grading */
+.grade-wrap{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+.list{padding:8px;max-height:calc(100vh - 230px);overflow:auto;position:sticky;top:10px}
+.list .head{padding:6px 8px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between}
+.item{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.item:hover{background:#f8fafc}.item.on{background:#eff6ff;border-color:#bfdbfe}
+.item small{color:var(--muted)} .item .sc{font-weight:bold;color:var(--blue);text-align:right}
+.dt-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.audios{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.au{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px}.au audio{width:100%;margin-top:6px}
+.crit{border-top:1px dashed var(--line);padding:12px 0}
+.crit-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.lvs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lv{position:relative;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.lv b{font-size:17px}.lv span{font-size:12.5px;color:var(--muted);line-height:1.35}
+.lv i{position:absolute;top:7px;right:8px;font-style:normal;font-size:11px;font-weight:bold;color:#7c3aed;background:#ede9fe;border-radius:6px;padding:1px 6px}
+.lv.on{border-color:var(--green);background:#ecfdf5;box-shadow:0 0 0 2px #a7f3d0}
+.why{margin-top:7px;font-size:13.5px;color:#334155;background:#f8fafc;border-radius:10px;padding:7px 10px}.why.warn{background:#fffbeb;color:#92400e}
+details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0;background:#fcfdff}
+summary{cursor:pointer;font-weight:bold;color:var(--navy)}
+.tr{white-space:pre-wrap;line-height:1.55;font-size:14.5px}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:8px 7px;text-align:left;font-size:14px;vertical-align:top}
+th{background:#f8fafc;font-size:13px;color:#334155;position:sticky;top:0}
+.tbl-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px}
+td.num,th.num{text-align:center}
+.sticky{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);margin:12px -18px -18px;padding:12px 18px;border-radius:0 0 18px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 -6px 14px rgba(15,23,42,.05)}
+.sticky .tot{font-size:16px}.sticky .tot b{font-size:26px;color:var(--blue)}
+.stat-bars{display:grid;gap:8px}
+.sb{display:grid;grid-template-columns:210px 1fr 60px;gap:10px;align-items:center;font-size:14px}
+.sb .tr2{background:#f1f5f9;border-radius:99px;height:14px;overflow:hidden}.sb .tr2 div{height:100%;background:linear-gradient(90deg,#60a5fa,var(--blue));border-radius:99px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.kpi{background:#f8fafc;border-radius:14px;padding:12px;text-align:center}.kpi b{display:block;font-size:24px;color:var(--blue)}
+.card-ed{border:1px solid #c7d2fe;border-radius:14px;padding:12px;margin:10px 0;background:#fafbff}
+.mucrow{display:grid;grid-template-columns:90px 1fr 34px;gap:8px;align-items:start;margin:6px 0}
+.mucrow input,.mucrow textarea{width:100%}
+.x{border:0;background:#fee2e2;color:#b91c1c;border-radius:9px;cursor:pointer;height:38px;font-weight:bold}
+/* modal, toast, busy */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;z-index:50;overflow:auto}
+.modal.hidden,.hidden{display:none!important}
+input[hidden]{display:none!important}
+.modal-box{background:#fff;border-radius:18px;max-width:760px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(94vw,560px)}
+.tst{background:#0f172a;color:#fff;padding:11px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:14.5px}
+.tst.err{background:#be123c}.tst.ok{background:#047857}.tst.warn{background:#b45309}
+#busy{position:fixed;inset:0;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;z-index:70;backdrop-filter:blur(2px)}
+#busy .bx{background:#fff;border-radius:16px;padding:18px 22px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:flex;gap:12px;align-items:center;max-width:90vw}
+.spin{width:26px;height:26px;border:3px solid #dbeafe;border-top-color:var(--blue);border-radius:50%;animation:sp .8s linear infinite;flex:none}@keyframes sp{to{transform:rotate(360deg)}}
+.prog{height:12px;background:#f1f5f9;border-radius:99px;overflow:hidden;margin:12px 0}.prog div{height:100%;width:0;background:var(--blue);transition:width .3s}
+#printArea{display:none}
+@media print{
+  body{background:#fff} header,main,#toast,#busy,.modal{display:none!important}
+  #printArea{display:block}
+  .slip{page-break-inside:avoid;border:1px solid #999;border-radius:8px;padding:12px;margin:0 0 10px}
+  .pg{page-break-after:always;padding:6px}
+  .pg table td,.pg table th{font-size:12px;padding:5px}
+}
+@media (max-width:900px){
+  .grade-wrap{grid-template-columns:1fr}.list{max-height:45vh;position:static}
+  .lvs{grid-template-columns:1fr 1fr}.audios{grid-template-columns:1fr}
+  .grid2,.grid3{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.sb{grid-template-columns:120px 1fr 48px}
+  .brand b{font-size:16px} header{padding:10px 12px 0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="brand"><div class="logo">🎙️</div><div><b id="appTitle">Speaking AI</b><small id="who"></small></div></div>
+    <div id="topRight"></div>
+  </div>
+  <nav id="tabs" class="hidden"></nav>
+</header>
+<main id="app"><div class="card center muted">Đang tải…</div></main>
+<div id="modal" class="modal hidden"><div class="modal-box" id="modalBody"></div></div>
+<div id="busy" class="hidden"><div class="bx"><div class="spin"></div><div id="busyTxt">Đang xử lý…</div></div></div>
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* ============================================================
+   CẤU HÌNH: dán link Web App của Apps Script vào API_URL.
+   Để trống = chạy BẢN XEM THỬ (dữ liệu mẫu, AI chấm giả lập).
+   ============================================================ */
+const API_URL = '';
+const DEMO = !API_URL;
+
+/* ---------------- tiện ích ---------------- */
+const S = { token: null, role: null, user: null, cfg: null, ad: null, ch: null, audio: {} };
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = s => { s = Math.round(+s || 0); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const num = x => (x == null || x === '' || isNaN(x)) ? '–' : String(Math.round(x * 100) / 100).replace('.', ',');
+const eq = (a, b) => a != null && b != null && Math.abs(Number(a) - Number(b)) < 1e-6;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
+const copy = o => JSON.parse(JSON.stringify(o));
+const maxOf = c => Math.max(0, ...(c.mucs || []).map(m => +m.d || 0));
+const rbMax = rb => Math.round(rb.cacY.reduce((a, c) => a + maxOf(c), 0) * 100) / 100;
+const PV = { '1': 'File 1 · Social interaction', '2': 'File 2 · Topic + thảo luận', '12': 'Cả 2 file' };
+const STATUS = { dang_lam: ['Đang làm', 'gray'], cho_cham: ['Chờ chấm', 'amber'], ai_cham: ['AI đã chấm', 'blue'], gv_duyet: ['GV đã duyệt', 'green'], loi: ['Lỗi chấm', 'red'] };
+const badge = st => { const s = STATUS[st] || ['Chưa nộp', 'gray']; return `<span class="badge b-${s[1]}">${s[0]}</span>`; };
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem('spkai_' + k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('spkai_' + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem('spkai_' + k); } catch (e) {} }
+};
+
+function toast(msg, type) {
+  const d = document.createElement('div');
+  d.className = 'tst ' + (type || '');
+  d.textContent = msg;
+  $('#toast').appendChild(d);
+  setTimeout(() => d.remove(), type === 'err' ? 6500 : 3800);
+}
+function busy(msg) { $('#busyTxt').textContent = msg || 'Đang xử lý…'; $('#busy').classList.remove('hidden'); }
+function done() { $('#busy').classList.add('hidden'); }
+function showModal(html) { $('#modalBody').innerHTML = html; $('#modal').classList.remove('hidden'); }
+function closeModal() { $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }
+function ask(msg, okText) {
+  return new Promise(res => {
+    showModal(`<p style="font-size:16px;line-height:1.5">${msg}</p><div class="row end">
+      <button class="btn line" id="askNo">Huỷ</button><button class="btn primary" id="askYes">${okText || 'Đồng ý'}</button></div>`);
+    $('#askNo').onclick = () => { closeModal(); res(false); };
+    $('#askYes').onclick = () => { closeModal(); res(true); };
+  });
+}
+function setWho(t) { $('#who').textContent = t || ''; }
+function setTopRight(h) { $('#topRight').innerHTML = h || ''; }
+function setTabs(list, active) {
+  const n = $('#tabs');
+  if (!list) { n.classList.add('hidden'); n.innerHTML = ''; return; }
+  n.classList.remove('hidden');
+  n.innerHTML = list.map(([k, t]) => `<button class="${k === active ? 'on' : ''}" onclick="renderAdmin('${k}')">${t}</button>`).join('');
+}
+
+/* ---------------- gọi máy chủ ---------------- */
+async function api(action, data) {
+  const body = Object.assign({ action: action, token: S.token }, data || {});
+  let j;
+  try {
+    if (DEMO) j = await mockApi(body);
+    else {
+      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+      j = await res.json();
+    }
+  } catch (e) {
+    throw new Error('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.');
+  }
+  if (!j.ok) {
+    if (/Phiên đăng nhập hết hạn/.test(j.error) && action !== 'login') { logout(true); }
+    throw new Error(j.error);
+  }
+  return j.data;
+}
+
+/* ---------------- xử lý âm thanh ---------------- */
+async function toWav16k(blob) {
+  const buf = await blob.arrayBuffer();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ac = new AC();
+  let audio;
+  try {
+    audio = await new Promise((res, rej) => { const p = ac.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); });
+  } finally { try { ac.close(); } catch (e) {} }
+  const rate = 16000;
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const off = new OAC(1, Math.max(1, Math.ceil(audio.duration * rate)), rate);
+  const src = off.createBufferSource();
+  src.buffer = audio; src.connect(off.destination); src.start(0);
+  const out = await off.startRendering();
+  const pcm = out.getChannelData(0);
+  let peak = 0;
+  for (let i = 0; i < pcm.length; i++) { const a = Math.abs(pcm[i]); if (a > peak) peak = a; }
+  const gain = peak > 0.01 && peak < 0.6 ? 0.9 / peak : 1;
+  const wav = encodeWav(pcm, rate, gain);
+  return { b64: await blobToB64(new Blob([wav], { type: 'audio/wav' })), duration: audio.duration, bytes: wav.byteLength };
+}
+function encodeWav(s, rate, gain) {
+  const buf = new ArrayBuffer(44 + s.length * 2), v = new DataView(buf);
+  const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + s.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, s.length * 2, true);
+  for (let i = 0, o = 44; i < s.length; i++, o += 2) {
+    const x = Math.max(-1, Math.min(1, s[i] * (gain || 1)));
+    v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7FFF, true);
+  }
+  return buf;
+}
+function blobToB64(blob) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+}
+function b64ToUrl(b64, mime) {
+  const bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([arr], { type: mime || 'audio/wav' }));
+}
+
+/* ---------------- ghi âm ---------------- */
+const REC = {};
+let MR = null;
+function recorderHTML(id, max) {
+  return `<div class="rec" id="rec_${id}">
+    <div class="rec-ctl"><button class="btn red" id="rb_${id}" onclick="recToggle('${id}',${max})">● Bắt đầu ghi âm</button>
+    <span class="rec-time" id="rt_${id}">00:00 / ${fmt(max)}</span></div>
+    <div class="rec-alt">hoặc <label class="link">chọn file ghi âm có sẵn<input type="file" hidden
+      accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac,.amr" onchange="recFile('${id}',this,${max})"></label></div>
+    <div id="ro_${id}"></div></div>`;
+}
+async function recToggle(id, max) {
+  if (MR && MR.id === id) return recStop();
+  if (MR) recStop();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const mr = new MediaRecorder(stream);
+    const chunks = [];
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); recSetBlob(id, new Blob(chunks, { type: mr.mimeType || 'audio/webm' }), max); };
+    mr.start(1000);
+    MR = { id: id, mr: mr, t0: Date.now() };
+    MR.timer = setInterval(() => {
+      const s = (Date.now() - MR.t0) / 1000;
+      const el = $('#rt_' + id); if (el) el.textContent = fmt(s) + ' / ' + fmt(max);
+      if (s >= max) { recStop(); toast('Hết thời gian ghi âm.', 'warn'); }
+    }, 250);
+    const b = $('#rb_' + id); b.textContent = '■ Dừng ghi âm'; b.classList.add('pulse');
+  } catch (e) {
+    toast('Không mở được micro (' + e.message + '). Em có thể chọn file ghi âm có sẵn.', 'err');
+  }
+}
+function recStop() {
+  if (!MR) return;
+  clearInterval(MR.timer);
+  const { id, mr } = MR; MR = null;
+  try { if (mr.state !== 'inactive') mr.stop(); } catch (e) {}
+  const b = $('#rb_' + id); if (b) { b.textContent = '● Ghi âm lại'; b.classList.remove('pulse'); }
+}
+function recFile(id, input, max) { const f = input.files[0]; input.value = ''; if (f) recSetBlob(id, f, max); }
+async function recSetBlob(id, blob, max) {
+  busy('Đang xử lý âm thanh…');
+  try {
+    const w = await toWav16k(blob);
+    if (REC[id] && REC[id].url) URL.revokeObjectURL(REC[id].url);
+    REC[id] = { url: URL.createObjectURL(blob), b64: w.b64, duration: w.duration, name: blob.name || '' };
+    renderRecOut(id);
+    if (w.duration < 3) toast('Bài ghi quá ngắn, em kiểm tra lại nhé.', 'warn');
+    else if (max && w.duration > max + 3) toast('Bài ghi dài ' + fmt(w.duration) + ', vượt thời gian quy định ' + fmt(max) + '.', 'warn');
+  } catch (e) {
+    toast('Không đọc được file âm thanh này. Hãy thử file khác (mp3, m4a, wav).', 'err');
+  }
+  done();
+}
+function renderRecOut(id) {
+  const r = REC[id], el = $('#ro_' + id);
+  if (!el) return;
+  el.innerHTML = r ? `<div class="rec-ok">✅ Đã có bài ghi · ${fmt(r.duration)}${r.name ? ' · ' + esc(r.name) : ''}<audio controls src="${r.url}"></audio></div>` : '';
+}
+
+/* ---------------- đăng nhập ---------------- */
+function setSession(token, role, via) { S.token = token; S.role = role; S.via = via || ''; store.set('session', { token: token, role: role, via: S.via }); }
+function logout(expired) {
+  recStop();
+  S.token = S.role = S.user = S.ad = S.ch = null;
+  store.del('session');
+  if (window.google && google.accounts && google.accounts.id) { try { google.accounts.id.disableAutoSelect(); } catch (e) {} }
+  renderLogin(S.lastTab || 'hs');
+  if (expired === true) toast('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.', 'warn');
+}
+const logoutBtn = () => `<button class="btn ghost sm" onclick="logout()">Đăng xuất</button>`;
+
+function renderLogin(tab) {
+  tab = tab || 'hs'; S.lastTab = tab;
+  setTabs(null); setWho(''); setTopRight('');
+  const g = S.cfg && S.cfg.googleClientId;
+  app.innerHTML = `<div class="auth"><div class="card">
+    <h2>Đăng nhập</h2>
+    <div class="seg"><button class="${tab === 'hs' ? 'on' : ''}" onclick="renderLogin('hs')">Học sinh</button>
+      <button class="${tab === 'gv' ? 'on' : ''}" onclick="renderLogin('gv')">Giáo viên</button></div>
+    ${tab === 'hs' ? `
+      <label>Tài khoản<input id="lgUser" autocomplete="username" placeholder="vd: 11a7_05" autocapitalize="off"></label>
+      <label>Mật khẩu<input id="lgPass" type="password" autocomplete="current-password"></label>
+      <button class="btn primary full" onclick="doLogin()">Đăng nhập</button>
+      ${g ? `<div class="divider">hoặc</div><div id="gbtn" class="gbtn"></div>
+        ${S.cfg.allowSelfRegister ? '<p class="hint center">Lần đầu đăng nhập bằng Google, em chọn lớp và tên của mình.</p>' : ''}` : ''}`
+    : `<label>Mật khẩu giáo viên<input id="lgAdmin" type="password" autocomplete="current-password"></label>
+      <button class="btn primary full" onclick="doAdminLogin()">Vào trang quản trị</button>`}
+    ${DEMO ? `<div class="demo">🧪 <b>Bản xem thử</b> (dữ liệu mẫu, AI chấm giả lập).<br>
+      Học sinh: <b>11a7_05</b> / <b>123456</b> · Giáo viên: <b>admin123</b></div>` : ''}
+  </div></div>`;
+  app.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') tab === 'hs' ? doLogin() : doAdminLogin(); }));
+  if (tab === 'hs' && g) initGoogle();
+}
+
+function initGoogle() {
+  const go = () => {
+    try {
+      google.accounts.id.initialize({ client_id: S.cfg.googleClientId, callback: onGoogleCred });
+      google.accounts.id.renderButton($('#gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: 280 });
+    } catch (e) { const el = $('#gbtn'); if (el) el.innerHTML = '<p class="hint">Không tải được nút đăng nhập Google.</p>'; }
+  };
+  if (window.google && google.accounts && google.accounts.id) return go();
+  const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = go;
+  document.head.appendChild(s);
+}
+
+async function onGoogleCred(resp) {
+  try {
+    busy('Đang đăng nhập Google…');
+    const d = await api('googleLogin', { credential: resp.credential });
+    done();
+    if (d.needRegister) return renderRegister(d);
+    setSession(d.token, 'hs', 'google'); S.user = d.user; renderHsHome();
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+
+async function doLogin() {
+  const u = $('#lgUser').value.trim(), p = $('#lgPass').value;
+  if (!u || !p) return toast('Em nhập tài khoản và mật khẩu nhé.', 'warn');
+  try {
+    busy('Đang đăng nhập…');
+    const d = await api('login', { username: u, password: p });
+    done(); setSession(d.token, 'hs'); S.user = d.user;
+    if (d.user.doiMK) return renderChangePass(true);
+    renderHsHome();
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+
+async function doAdminLogin() {
+  const p = $('#lgAdmin').value;
+  if (!p) return;
+  try {
+    busy('Đang đăng nhập…');
+    const d = await api('adminLogin', { password: p });
+    setSession(d.token, 'admin');
+    await loadAdmin(); done(); renderAdmin('cham');
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+
+function renderRegister(d) {
+  S.reg = d;
+  setTabs(null); setWho(''); setTopRight('');
+  app.innerHTML = `<div class="auth"><div class="card">
+    <h2>Chào ${esc(d.name || 'em')} 👋</h2><p class="muted">Email: ${esc(d.email)}</p>
+    <p>Lần đầu đăng nhập, em chọn lớp và tên của mình.</p>
+    <label>Lớp<select id="rgLop" onchange="regLoadNames()"><option value="">– Chọn lớp –</option>
+      ${(d.classes || []).map(l => `<option>${esc(l)}</option>`).join('')}</select></label>
+    <div id="rgNames"></div>
+    <div class="row between" style="margin-top:12px"><button class="btn line" onclick="renderLogin('hs')">← Quay lại</button>
+      <button class="btn primary" onclick="doRegister()">Hoàn tất</button></div>
+  </div></div>`;
+}
+async function regLoadNames() {
+  const lop = $('#rgLop').value, el = $('#rgNames');
+  if (!lop) { el.innerHTML = ''; return; }
+  el.innerHTML = '<p class="muted">Đang tải danh sách…</p>';
+  try {
+    const list = await api('googleClassList', { regToken: S.reg.regToken, lop: lop });
+    el.innerHTML = `<label>Tên của em</label>
+      <div style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px">
+      ${list.map(h => `<label class="check"><input type="radio" name="rgHs" value="${h.id}"> ${esc(h.stt)}. ${esc(h.hoTen)}</label>`).join('')}
+      <label class="check"><input type="radio" name="rgHs" value="new" ${list.length ? '' : 'checked'}> <i>Tên em chưa có trong danh sách</i></label></div>
+      <div id="rgNew" class="grid2" style="grid-template-columns:110px 1fr">
+        <label>STT<input id="rgStt" inputmode="numeric"></label><label>Họ và tên<input id="rgTen" value="${esc(S.reg.name || '')}"></label></div>`;
+  } catch (e) { el.innerHTML = ''; toast(e.message, 'err'); }
+}
+async function doRegister() {
+  const lop = $('#rgLop').value, sel = document.querySelector('input[name=rgHs]:checked');
+  if (!lop || !sel) return toast('Em chọn lớp và tên nhé.', 'warn');
+  const data = { regToken: S.reg.regToken, lop: lop };
+  if (sel.value === 'new') { data.stt = $('#rgStt').value; data.hoTen = $('#rgTen').value; if (!data.hoTen.trim()) return toast('Em nhập họ tên nhé.', 'warn'); }
+  else data.hsId = sel.value;
+  try {
+    busy('Đang tạo tài khoản…');
+    const d = await api('googleRegister', data);
+    done(); setSession(d.token, 'hs', 'google'); S.user = d.user; renderHsHome();
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+
+function renderChangePass(forced) {
+  setTabs(null);
+  setTopRight(logoutBtn());
+  app.innerHTML = `<div class="auth"><div class="card">
+    <h2>Đổi mật khẩu</h2>
+    ${forced ? '<div class="alert warn">Đây là lần đầu em đăng nhập. Em hãy đổi mật khẩu để bảo vệ tài khoản.</div>' : ''}
+    <label>Mật khẩu hiện tại<input id="cpOld" type="password"></label>
+    <label>Mật khẩu mới (ít nhất 6 ký tự)<input id="cpNew" type="password"></label>
+    <label>Nhập lại mật khẩu mới<input id="cpNew2" type="password"></label>
+    <div class="row between">${forced ? '<span></span>' : '<button class="btn line" onclick="renderHsHome()">← Quay lại</button>'}
+      <button class="btn primary" onclick="doChangePass()">Lưu mật khẩu</button></div>
+  </div></div>`;
+}
+async function doChangePass() {
+  const o = $('#cpOld').value, n = $('#cpNew').value, n2 = $('#cpNew2').value;
+  if (n.length < 6) return toast('Mật khẩu mới cần ít nhất 6 ký tự.', 'warn');
+  if (n !== n2) return toast('Hai lần nhập mật khẩu mới chưa khớp.', 'warn');
+  try {
+    busy(); const d = await api('changePassword', { oldPass: o, newPass: n }); done();
+    S.user = d.user; toast('Đã đổi mật khẩu.', 'ok'); renderHsHome();
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+
+/* ======================== HỌC SINH ======================== */
+async function renderHsHome() {
+  recStop(); setTabs(null);
+  try {
+    busy('Đang tải…');
+    const d = await api('hsHome');
+    done();
+    S.user = d.user;
+    setWho(d.user.hoTen + ' · ' + d.user.lop);
+    setTopRight((d.user.coMatKhau ? `<button class="btn ghost sm" onclick="renderChangePass(false)">🔑 Đổi mật khẩu</button>` : '') + logoutBtn());
+    if (d.user.doiMK && S.via !== 'google') return renderChangePass(true);
+    app.innerHTML = `<div class="narrow">
+      <div class="card"><h2>Chào ${esc(d.user.hoTen)} 👋</h2><p class="muted">Lớp ${esc(d.user.lop)} · Các bài thi nói của em:</p></div>
+      <div class="exams">${d.exams.length ? d.exams.map(e => {
+        const b = e.bai;
+        let right;
+        if (!b || b.trangThai === 'dang_lam') right = e.trangThai === 'mo'
+          ? `<button class="btn red" onclick="startExam('${e.id}')">${b ? 'Làm tiếp' : 'Làm bài'} ▶</button>` : '<span class="badge b-gray">Đã đóng</span>';
+        else if (b.congBo) right = `<div class="row"><span class="score-big" style="font-size:24px">${num(b.diem)}</span><span class="muted">/ 2,0</span>
+          <button class="btn primary" onclick="renderMyResult('${b.id}')">Xem nhận xét</button></div>`;
+        else right = `<span class="badge b-amber">Đã nộp · chờ thầy cô công bố điểm</span>`;
+        return `<div class="card exam-it"><div><b style="font-size:17px">${esc(e.ten)}</b><div class="muted">${esc(e.unit || '')}</div></div>${right}</div>`;
+      }).join('') : '<div class="card center muted">Hiện chưa có bài thi nào mở cho lớp em.</div>'}</div></div>`;
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+
+async function startExam(deId) {
+  try {
+    busy('Đang mở đề…');
+    const d = await api('startExam', { deId: deId });
+    done();
+    if (d.bai.trangThai !== 'dang_lam') { toast('Em đã nộp bài này rồi.', 'warn'); return renderHsHome(); }
+    if (!S.ex || S.ex.bai.id !== d.bai.id) { delete REC.ex1; delete REC.ex2; }
+    S.ex = { bai: d.bai, de: d.exam, step: 1 };
+    renderExam();
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+
+function renderExam() {
+  const de = S.ex.de, step = S.ex.step;
+  setTopRight(`<button class="btn ghost sm" onclick="leaveExam()">← Thoát</button>`);
+  const steps = `<div class="steps"><span class="${step === 1 ? 'on' : 'done'}">1. Social interaction</span><span class="${step === 2 ? 'on' : ''}">2. Topic presentation</span></div>`;
+  if (step === 1) {
+    app.innerHTML = `<div class="card narrow">${steps}
+      <h2>${esc(de.ten)}</h2><div class="muted">${esc(de.unit || '')}</div>
+      <h3>File 1 · Social interaction</h3>
+      <p class="hint">Em đọc từng câu hỏi và trả lời thành tiếng trong <b>một lần ghi âm</b> (tối đa ${fmt(de.maxGiay1)}). Nói rõ số câu trước khi trả lời, trả lời đầy đủ, có lý do hoặc ví dụ.</p>
+      <ol class="qs">${de.social.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ol>
+      ${recorderHTML('ex1', de.maxGiay1)}
+      <div class="row end"><button class="btn primary" onclick="exGo(2)">Tiếp tục →</button></div></div>`;
+  } else {
+    const c = de.card;
+    app.innerHTML = `<div class="card narrow">${steps}
+      <h3>File 2 · Topic presentation</h3>
+      ${c ? `<div class="topic-card"><span class="tc-no">Thẻ ${c.so}</span><div class="tc-topic">${esc(c.chuDe)}</div>
+        ${c.goiY.length ? `<div>You should talk about:</div><ul>${c.goiY.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>
+        <p class="hint">Em trình bày về chủ đề trên${c.thaoLuan.length ? ', sau đó trả lời tiếp các câu hỏi thảo luận bên dưới' : ''} trong <b>cùng một lần ghi âm</b> (tối đa ${fmt(de.maxGiay2)}).</p>
+        ${c.thaoLuan.length ? `<b>Câu hỏi thảo luận:</b><ol class="qs">${c.thaoLuan.map(q => `<li>${esc(q)}</li>`).join('')}</ol>` : ''}`
+      : '<div class="alert warn">Đề chưa có thẻ chủ đề. Em báo thầy cô nhé.</div>'}
+      ${recorderHTML('ex2', de.maxGiay2)}
+      <div class="row between"><button class="btn line" onclick="exGo(1)">← Quay lại</button>
+        <button class="btn red" onclick="exSubmit()">Nộp bài ▶</button></div></div>`;
+  }
+  renderRecOut('ex1'); renderRecOut('ex2');
+  window.scrollTo(0, 0);
+}
+function exGo(step) {
+  recStop();
+  if (step === 2 && !REC.ex1) return toast('Em ghi âm phần Social interaction trước nhé.', 'warn');
+  S.ex.step = step; renderExam();
+}
+async function leaveExam() {
+  recStop();
+  if ((REC.ex1 || REC.ex2) && !(await ask('Em chưa nộp bài. Thoát ra thì bài ghi âm trên máy sẽ được giữ tạm cho đến khi em tải lại trang. Thoát?', 'Thoát'))) return;
+  renderHsHome();
+}
+async function exSubmit() {
+  recStop();
+  const r1 = REC.ex1, r2 = REC.ex2;
+  if (!r1) { S.ex.step = 1; renderExam(); return toast('Em chưa có bài ghi File 1.', 'warn'); }
+  if (!r2) return toast('Em chưa có bài ghi File 2.', 'warn');
+  if (!(await ask('Nộp bài? Sau khi nộp em <b>không sửa được</b> nữa.', 'Nộp bài'))) return;
+  try {
+    busy('Đang tải File 1 lên… (đừng tắt trang)');
+    await api('uploadAudio', { baiId: S.ex.bai.id, part: 1, b64: r1.b64, duration: r1.duration });
+    busy('Đang tải File 2 lên…');
+    await api('uploadAudio', { baiId: S.ex.bai.id, part: 2, b64: r2.b64, duration: r2.duration });
+    busy('Đang nộp bài… (AI có thể chấm ngay, mất khoảng 1 phút)');
+    const d = await api('submitBai', { baiId: S.ex.bai.id });
+    done();
+    delete REC.ex1; delete REC.ex2; S.ex = null;
+    setTopRight(logoutBtn());
+    app.innerHTML = `<div class="card narrow center"><div class="big-ok">🎉</div><h2>Em đã nộp bài!</h2>
+      <p>${d.graded ? 'AI đã chấm xong. Thầy cô sẽ duyệt và công bố điểm sớm.' : 'Bài của em đang chờ chấm. Thầy cô sẽ công bố điểm sau.'}</p>
+      <button class="btn primary" onclick="renderHsHome()">Về trang chính</button></div>`;
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+
+async function renderMyResult(baiId) {
+  try {
+    busy('Đang tải kết quả…');
+    const r = await api('myResult', { baiId: baiId });
+    done();
+    setTopRight(`<button class="btn ghost sm" onclick="renderHsHome()">← Trang chính</button>` + logoutBtn());
+    app.innerHTML = `<div class="narrow">
+      <div class="card center"><div class="muted">${esc(r.ten)}${r.card ? ' · Thẻ ' + r.card.so + ': ' + esc(r.card.chuDe) : ''}</div>
+        <div class="score-big">${num(r.tong)} <span class="muted" style="font-size:20px">/ 2,0</span></div></div>
+      <div class="card"><h3 style="margin-top:0">Điểm từng tiêu chí</h3>
+        <table><tr><th>Tiêu chí</th><th class="num">Điểm</th></tr>
+        ${r.cacY.map(c => `<tr><td><b>${c.y}. ${esc(c.ten)}</b>${c.lyDo ? `<div class="muted sm">${esc(c.lyDo)}</div>` : ''}</td><td class="num"><b>${num(c.diem)}</b>/${num(c.toiDa)}</td></tr>`).join('')}</table></div>
+      ${r.nhanXet ? `<div class="card"><h3 style="margin-top:0">💬 Nhận xét</h3><p style="line-height:1.6">${esc(r.nhanXet)}</p>
+        ${r.diemManh ? `<p><b>Điểm mạnh:</b> ${esc(r.diemManh)}</p>` : ''}${r.canCaiThien ? `<p><b>Cần cải thiện:</b> ${esc(r.canCaiThien)}</p>` : ''}</div>` : ''}
+      ${r.loiNoiBat && r.loiNoiBat.length ? `<div class="card"><h3 style="margin-top:0">✏️ Lỗi cần sửa</h3>${errTable(r.loiNoiBat)}</div>` : ''}
+      ${r.chepLoi ? `<div class="card"><details><summary>Lời em đã nói (AI chép lại)</summary>
+        <h3>File 1</h3><div class="tr">${esc(r.chepLoi.file1)}</div><h3>File 2</h3><div class="tr">${esc(r.chepLoi.file2)}</div></details></div>` : ''}
+    </div>`;
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+function errTable(list) {
+  return `<div class="tbl-wrap" style="max-height:none"><table><tr><th>Loại</th><th>Em nói</th><th>Sửa lại</th><th>Giải thích</th></tr>
+    ${list.map(x => `<tr><td>${esc(x.loai)}</td><td>${esc(x.hocSinhNoi)}</td><td><b>${esc(x.sua)}</b></td><td class="muted">${esc(x.giaiThich)}</td></tr>`).join('')}</table></div>`;
+}
+
+/* ======================== QUẢN TRỊ ======================== */
+const ADMIN_TABS = [['cham', '🎧 Chấm bài'], ['diem', '📊 Bảng điểm'], ['de', '📝 Đề thi'], ['rubric', '📐 Rubric'], ['hs', '👥 Học sinh'], ['caidat', '⚙️ Cài đặt']];
+async function loadAdmin() { S.ad = await api('adminData'); }
+function renderAdmin(tab) {
+  recStop();
+  S.tab = tab || S.tab || 'cham';
+  setTabs(ADMIN_TABS, S.tab); setWho('Quản trị'); setTopRight(logoutBtn());
+  ({ cham: viewCham, diem: viewDiem, de: viewDe, rubric: viewRubric, hs: viewHs, caidat: viewCaiDat })[S.tab]();
+}
+const examById = id => S.ad.exams.find(e => e.id === id);
+function examClasses(de) {
+  const ls = String(de && de.lops || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean);
+  return ls.length ? ls : S.ad.classes.filter(l => String(l).startsWith(String(de ? de.khoi : '')));
+}
+const examOpts = sel => S.ad.exams.map(e => `<option value="${e.id}" ${e.id === sel ? 'selected' : ''}>${esc(e.ten)} · K${e.khoi}${e.trangThai === 'mo' ? ' (đang mở)' : ''}</option>`).join('');
+const lopOpts = (de, sel, allTxt) => `<option value="">${allTxt || 'Tất cả lớp'}</option>` + examClasses(de).map(l => `<option ${l === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
+const defExam = () => { const o = S.ad.exams.filter(e => e.trangThai === 'mo'); return (o.length ? o[o.length - 1] : S.ad.exams[S.ad.exams.length - 1]).id; };
+const noExam = () => { app.innerHTML = `<div class="card center"><p>Chưa có đề thi nào.</p><button class="btn primary" onclick="renderAdmin('de')">📝 Tạo đề đầu tiên</button></div>`; };
+
+/* ---------- CHẤM BÀI ---------- */
+async function viewCham() {
+  if (!S.ad.exams.length) return noExam();
+  S.ch = S.ch || { deId: defExam(), lop: '', st: '', cur: null };
+  if (!examById(S.ch.deId)) S.ch.deId = defExam();
+  const de = examById(S.ch.deId);
+  app.innerHTML = `<div class="card bar">
+      <select onchange="S.ch.deId=this.value;S.ch.lop='';S.ch.cur=null;viewCham()">${examOpts(S.ch.deId)}</select>
+      <select onchange="S.ch.lop=this.value;loadCham()">${lopOpts(de, S.ch.lop)}</select>
+      <select onchange="S.ch.st=this.value;renderChamList()"><option value="">Mọi trạng thái</option>
+        ${Object.keys(STATUS).map(k => `<option value="${k}" ${S.ch.st === k ? 'selected' : ''}>${STATUS[k][0]}</option>`).join('')}</select>
+      <button class="btn soft" onclick="loadCham()">↻ Tải lại</button>
+      <button class="btn red" onclick="gradeAll()">🤖 AI chấm các bài chờ</button>
+      <button class="btn primary" onclick="openUpload()">⬆ GV tải bài lên</button>
+    </div>
+    <div class="grade-wrap"><div class="card list" id="chList"></div>
+      <div class="card" id="chDetail"><p class="muted center">Chọn một bài bên trái để chấm.</p></div></div>`;
+  await loadCham();
+}
+async function loadCham() {
+  try {
+    busy('Đang tải danh sách bài…');
+    const d = await api('listBai', { deId: S.ch.deId, lop: S.ch.lop });
+    done();
+    S.ch.list = d.bais; S.ch.rubric = d.rubric; S.ch.students = d.students;
+    renderChamList();
+    if (S.ch.cur && S.ch.cur.rubric && d.bais.find(b => b.id === S.ch.cur.id)) renderDetail();
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+function chFiltered() { return (S.ch.list || []).filter(b => !S.ch.st || b.trangThai === S.ch.st); }
+function renderChamList() {
+  const el = $('#chList'); if (!el) return;
+  const list = chFiltered();
+  const wait = (S.ch.list || []).filter(b => b.trangThai === 'cho_cham' || b.trangThai === 'loi').length;
+  el.innerHTML = `<div class="head"><span>${list.length} bài</span><span>${wait} chờ AI chấm</span></div>` +
+    (list.length ? list.map(b => `<div class="item ${S.ch.cur && S.ch.cur.id === b.id ? 'on' : ''}" onclick="openBai('${b.id}')">
+      <b>${esc(b.stt)}. ${esc(b.hoTen)}</b><span class="sc">${b.diem != null ? num(b.diem) : ''}</span>
+      <small>${esc(b.lop)} · Thẻ ${esc(b.the || '?')}${b.congBo ? ' · 📢' : ''}${b.co && b.co.length ? ' · ⚑' : ''}</small><span>${badge(b.trangThai)}</span></div>`).join('')
+      : '<p class="muted center">Chưa có bài nào.</p>');
+}
+async function openBai(id) {
+  try {
+    busy('Đang mở bài…');
+    const d = await api('getBai', { id: id });
+    done();
+    S.ch.cur = d;
+    S.ch.sel = d.gv && d.gv.scores ? d.gv.scores.slice() : d.ai ? d.ai.cacY.map(x => x.diem) : d.rubric.cacY.map(() => null);
+    renderChamList(); renderDetail();
+    if (window.innerWidth < 900) $('#chDetail').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+function renderDetail() {
+  const b = S.ch.cur, rb = b.rubric, ai = b.ai, gv = b.gv, sel = S.ch.sel;
+  const el = $('#chDetail'); if (!el) return;
+  el.innerHTML = `
+    <div class="dt-head"><div><h2>${esc(b.hoTen)}</h2>
+      <div class="muted">${esc(b.lop)} · STT ${esc(b.stt)} · ${b.card ? 'Thẻ ' + b.card.so + ': ' + esc(b.card.chuDe) : 'Thẻ: ' + esc(b.the || 'chưa rõ')}</div></div>
+      <div style="text-align:right">${badge(b.trangThai)}<div class="muted sm">${b.ngayNop ? 'Nộp ' + esc(b.ngayNop) : ''}${b.nguon === 'gv' ? ' · GV tải lên' : ''}</div></div></div>
+    ${b.loi ? `<div class="alert red">⚠ ${esc(b.loi)}</div>` : ''}
+    ${ai && ai.co && ai.co.length ? `<div class="chips">${ai.co.map(c => `<span class="chip warn">⚑ ${esc(c)}</span>`).join('')}</div>` : ''}
+    <div class="audios">
+      <div class="au"><b>File 1 · Social interaction</b> <span class="muted">${fmt(b.dur1)}</span>
+        <div id="au1">${b.file1 ? `<button class="btn soft sm" onclick="loadAudio(1)">▶ Nghe</button>` : '<span class="muted sm">Chưa có file</span>'}</div></div>
+      <div class="au"><b>File 2 · Topic</b> <span class="muted">${fmt(b.dur2)}${ai && ai.thoiLuongTrinhBay ? ' (trình bày ≈ ' + fmt(ai.thoiLuongTrinhBay) + ')' : ''}</span>
+        <div id="au2">${b.file2 ? `<button class="btn soft sm" onclick="loadAudio(2)">▶ Nghe</button>` : '<span class="muted sm">Chưa có file</span>'}</div></div>
+    </div>
+    ${!ai ? `<div class="alert">Bài chưa được AI chấm. Bấm “🤖 AI chấm” bên dưới, hoặc tự chọn mức điểm.</div>` : ''}
+    ${rb.cacY.map((c, i) => {
+      const ay = ai && ai.cacY ? ai.cacY[i] : null;
+      return `<div class="crit" id="cr_${i}"><div class="crit-h"><b>${c.y}. ${esc(c.ten)}</b><span class="muted sm">${PV[c.phamVi] || ''} · tối đa ${num(maxOf(c))}</span></div>
+        <div class="lvs">${c.mucs.map(m => `<button class="lv ${eq(sel[i], m.d) ? 'on' : ''}" data-d="${m.d}" onclick="pickLv(${i},${m.d})">
+          <b>${num(m.d)}</b>${ay && eq(ay.diem, m.d) ? '<i>AI</i>' : ''}<span>${esc(m.m)}</span></button>`).join('')}</div>
+        ${ay && ay.lyDo ? `<div class="why ${ay.phanVan ? 'warn' : ''}">🤖 ${ay.phanVan ? '<b>Phân vân:</b> ' : ''}${esc(ay.lyDo)}</div>` : ''}</div>`;
+    }).join('')}
+    ${ai ? `
+      ${ai.diemManh || ai.canCaiThien ? `<div class="alert"><b>Điểm mạnh:</b> ${esc(ai.diemManh)}<br><b>Cần cải thiện:</b> ${esc(ai.canCaiThien)}</div>` : ''}
+      ${ai.loiNoiBat && ai.loiNoiBat.length ? `<details><summary>✏️ Lỗi nổi bật (${ai.loiNoiBat.length})</summary>${errTable(ai.loiNoiBat)}</details>` : ''}
+      <details><summary>📝 Lời học sinh nói (AI chép)</summary><h3>File 1</h3><div class="tr">${esc(ai.chepLoi.file1)}</div>
+        <h3>File 2</h3><div class="tr">${esc(ai.chepLoi.file2)}</div></details>` : ''}
+    <label>Nhận xét gửi học sinh<textarea id="dtNx" rows="4">${esc(gv && gv.nhanXet ? gv.nhanXet : ai ? ai.nhanXet : '')}</textarea></label>
+    <label>Ghi chú riêng của GV (học sinh không thấy)<textarea id="dtGc" rows="2">${esc(gv ? gv.ghiChu : '')}</textarea></label>
+    <label class="check"><input type="checkbox" id="dtCb" ${b.congBo ? 'checked' : ''}> Công bố kết quả cho học sinh</label>
+    <div class="row"><button class="btn soft sm" onclick="gradeOne()">🤖 AI chấm${ai ? ' lại' : ''}</button>
+      <button class="btn line sm" onclick="resetOne()">↺ Cho làm lại (xoá bài)</button></div>
+    <div class="sticky"><div class="tot">Tổng: ${ai ? num(ai.tong) + ' → ' : ''}<b id="dtTotal"></b> / ${num(rbMax(rb))}
+      <div class="muted sm" id="dtCount"></div></div>
+      <div class="row"><button class="btn primary" onclick="saveReview(false)">💾 Lưu điểm</button>
+      <button class="btn red" onclick="saveReview(true)">Lưu & em tiếp ▶</button></div></div>`;
+  updTotal();
+}
+function pickLv(i, d) {
+  S.ch.sel[i] = d;
+  document.querySelectorAll('#cr_' + i + ' .lv').forEach(x => x.classList.toggle('on', eq(+x.dataset.d, d)));
+  updTotal();
+}
+function updTotal() {
+  const sel = S.ch.sel, n = sel.filter(x => x != null).length;
+  $('#dtTotal').textContent = num(sel.reduce((a, x) => a + (x || 0), 0));
+  $('#dtCount').textContent = n === sel.length ? 'Đã chấm đủ ' + n + ' ý' : 'Đã chấm ' + n + '/' + sel.length + ' ý';
+}
+async function loadAudio(p) {
+  const fid = S.ch.cur['file' + p], el = $('#au' + p);
+  try {
+    if (!S.audio[fid]) { el.innerHTML = '<span class="muted sm">Đang tải âm thanh…</span>'; const a = await api('getAudio', { fileId: fid }); S.audio[fid] = b64ToUrl(a.b64, a.mime); }
+    el.innerHTML = `<audio controls autoplay src="${S.audio[fid]}"></audio>`;
+  } catch (e) { el.innerHTML = ''; toast(e.message, 'err'); }
+}
+function updListItem(lite) {
+  const i = S.ch.list.findIndex(x => x.id === lite.id);
+  if (i >= 0) S.ch.list[i] = lite; else S.ch.list.push(lite);
+}
+async function saveReview(next) {
+  const b = S.ch.cur;
+  if (S.ch.sel.some(x => x == null)) return toast('Còn ý chưa chọn mức điểm.', 'warn');
+  try {
+    busy('Đang lưu…');
+    const lite = await api('saveReview', { id: b.id, scores: S.ch.sel, nhanXet: $('#dtNx').value, ghiChu: $('#dtGc').value, congBo: $('#dtCb').checked });
+    done(); updListItem(lite); toast('Đã lưu điểm ' + num(lite.diem) + ' cho ' + b.hoTen + '.', 'ok');
+    if (next) {
+      const list = chFiltered(), i = list.findIndex(x => x.id === b.id);
+      const nx = list.slice(i + 1).find(x => x.trangThai !== 'gv_duyet' && x.trangThai !== 'dang_lam') || list[i + 1];
+      if (nx) return openBai(nx.id);
+      toast('Đã hết bài trong danh sách.', 'ok');
+    }
+    const keep = S.ch.cur.id; await openBai(keep);
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+async function gradeOne() {
+  const b = S.ch.cur;
+  if (b.trangThai === 'gv_duyet' && !(await ask('Bài đã được GV duyệt. AI chấm lại sẽ <b>xoá điểm GV đã chọn</b>. Tiếp tục?', 'Chấm lại'))) return;
+  try {
+    busy('🤖 AI đang nghe và chấm… (30–60 giây)');
+    const lite = await api('gradeBai', { id: b.id });
+    done(); updListItem(lite); toast('AI chấm xong: ' + num(lite.diem) + ' điểm.', 'ok');
+    openBai(b.id);
+  } catch (e) { done(); toast(e.message, 'err'); loadCham(); }
+}
+async function resetOne() {
+  const b = S.ch.cur;
+  if (!(await ask(`Xoá bài của <b>${esc(b.hoTen)}</b> (cả file ghi âm) để em làm lại?`, 'Xoá bài'))) return;
+  try {
+    busy(); await api('resetBai', { id: b.id }); done();
+    S.ch.list = S.ch.list.filter(x => x.id !== b.id); S.ch.cur = null;
+    renderChamList(); $('#chDetail').innerHTML = '<p class="muted center">Đã xoá bài.</p>';
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+
+/* chấm hàng loạt */
+async function waitSec(sec, txt) {
+  for (let s = sec; s > 0; s--) { if (S.stop) return; const el = $('#pgTxt'); if (el) el.textContent = txt.replace('{s}', s); await sleep(1000); }
+}
+async function gradeQueue(items, label) {
+  S.stop = false;
+  const delay = (S.ad.settings && S.ad.settings.delaySec) || 0;
+  showModal(`<h2>🤖 ${label}</h2><div class="prog"><div id="pgBar"></div></div><p id="pgTxt">Chuẩn bị…</p>
+    <div id="pgLog" class="sm muted" style="max-height:200px;overflow:auto"></div>
+    <div class="row end"><button class="btn line" onclick="S.stop=true">Dừng</button></div>`);
+  let ok = 0, fail = 0;
+  for (let i = 0; i < items.length && !S.stop; i++) {
+    const it = items[i];
+    $('#pgBar').style.width = (i / items.length * 100) + '%';
+    let tries = 0;
+    while (true) {
+      $('#pgTxt').textContent = `Đang xử lý ${i + 1}/${items.length}: ${it.label}`;
+      try {
+        await it.run();
+        ok++; $('#pgLog').insertAdjacentHTML('afterbegin', `<div>✅ ${esc(it.label)}</div>`);
+        break;
+      } catch (e) {
+        if (/^QUOTA/.test(e.message) && tries < 2 && !S.stop) { tries++; await waitSec(70, 'Gemini báo hết lượt tạm thời. Chờ {s} giây rồi chấm tiếp…'); continue; }
+        fail++; $('#pgLog').insertAdjacentHTML('afterbegin', `<div style="color:#be123c">❌ ${esc(it.label)}: ${esc(e.message)}</div>`);
+        if (/^QUOTA/.test(e.message)) S.stop = true;
+        break;
+      }
+    }
+    if (i < items.length - 1 && delay && it.graded !== false) await waitSec(delay, 'Nghỉ {s} giây để không vượt giới hạn của Gemini…');
+  }
+  $('#pgBar').style.width = '100%';
+  $('#pgTxt').innerHTML = `<b>Xong:</b> ${ok} thành công, ${fail} lỗi${S.stop && ok + fail < items.length ? ' (đã dừng)' : ''}.`;
+  $('#modalBody .row.end').innerHTML = `<button class="btn primary" onclick="closeModal()">Đóng</button>`;
+  return { ok: ok, fail: fail };
+}
+async function gradeAll() {
+  const pend = (S.ch.list || []).filter(b => b.trangThai === 'cho_cham' || b.trangThai === 'loi');
+  if (!pend.length) return toast('Không có bài nào đang chờ chấm.', 'warn');
+  if (!(await ask(`AI sẽ chấm lần lượt <b>${pend.length}</b> bài, nghỉ ${S.ad.settings.delaySec || 0} giây giữa các bài. Lu có thể vừa chấm vừa làm việc khác, nhưng đừng đóng trang.`, 'Bắt đầu'))) return;
+  await gradeQueue(pend.map(b => ({ label: b.stt + '. ' + b.hoTen, run: async () => updListItem(await api('gradeBai', { id: b.id })) })), 'AI chấm ' + pend.length + ' bài');
+  renderChamList();
+}
+
+/* GV tải bài lên */
+S.stuCache = {};
+async function studentsOf(lop) {
+  if (!S.stuCache[lop]) S.stuCache[lop] = await api('listStudents', { lop: lop });
+  return S.stuCache[lop];
+}
+function openUpload(mode) {
+  S.up = { mode: mode || 'one', deId: S.ch.deId, groups: [] };
+  renderUpload();
+}
+function renderUpload() {
+  const u = S.up, de = examById(u.deId);
+  const cards = (de.topic.cards || []);
+  showModal(`<div class="row between"><h2>⬆ Giáo viên tải bài lên</h2><button class="btn line sm" onclick="closeModal()">✕</button></div>
+    <div class="seg"><button class="${u.mode === 'one' ? 'on' : ''}" onclick="openUpload('one')">Từng em</button>
+      <button class="${u.mode === 'batch' ? 'on' : ''}" onclick="openUpload('batch')">Hàng loạt</button></div>
+    <label>Đề<select id="upDe" onchange="S.up.deId=this.value;renderUpload()">${examOpts(u.deId)}</select></label>
+    ${u.mode === 'one' ? `
+      <div class="grid2"><label>Lớp<select id="upLop" onchange="upLoadStu()">${lopOpts(de, '', '– Chọn lớp –')}</select></label>
+        <label>Học sinh<select id="upHs"><option value="">– Chọn lớp trước –</option></select></label></div>
+      <label>Thẻ chủ đề<select id="upThe"><option value="">AI tự nhận diện từ bài nói</option>
+        ${cards.map(c => `<option value="${c.so}">Thẻ ${c.so}: ${esc(c.chuDe)}</option>`).join('')}</select></label>
+      <div class="grid2"><label>File 1 · Social interaction<input type="file" id="upF1" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac,.amr"></label>
+        <label>File 2 · Topic<input type="file" id="upF2" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac,.amr"></label></div>
+      <label class="check"><input type="checkbox" id="upGrade" checked> AI chấm ngay sau khi tải lên</label>
+      <div class="row end"><button class="btn primary" onclick="upOneGo()">Tải lên</button></div>`
+    : `<div class="alert">Đặt tên file theo mẫu <b>Lớp_STT_Số file</b>, thêm <b>_T số thẻ</b> nếu biết thẻ.<br>
+        Ví dụ: <code>11A7_05_1.m4a</code> (Social interaction), <code>11A7_05_2_T3.m4a</code> (Topic, thẻ 3).</div>
+      <label>Chọn nhiều file<input type="file" multiple accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac,.amr" onchange="upParse(this.files)"></label>
+      <div id="upTbl"></div>
+      <label class="check"><input type="checkbox" id="upGrade" checked> AI chấm ngay sau khi tải lên</label>
+      <div class="row end"><button class="btn primary" onclick="upBatchGo()">Tải lên tất cả</button></div>`}`);
+}
+async function upLoadStu() {
+  const lop = $('#upLop').value, el = $('#upHs');
+  if (!lop) { el.innerHTML = '<option value="">– Chọn lớp trước –</option>'; return; }
+  el.innerHTML = '<option>Đang tải…</option>';
+  try { const list = await studentsOf(lop); el.innerHTML = list.map(h => `<option value="${h.id}">${esc(h.stt)}. ${esc(h.hoTen)}</option>`).join(''); }
+  catch (e) { toast(e.message, 'err'); }
+}
+async function uploadPair(deId, hsId, the, f1, f2, grade) {
+  const w1 = await toWav16k(f1), w2 = await toWav16k(f2);
+  const b = await api('createBaiGV', { deId: deId, hsId: hsId, the: the });
+  await api('uploadAudio', { baiId: b.id, part: 1, b64: w1.b64, duration: w1.duration });
+  await api('uploadAudio', { baiId: b.id, part: 2, b64: w2.b64, duration: w2.duration });
+  await api('submitBai', { baiId: b.id });
+  if (grade) await api('gradeBai', { id: b.id });
+  return b;
+}
+async function upOneGo() {
+  const hsId = $('#upHs').value, f1 = $('#upF1').files[0], f2 = $('#upF2').files[0];
+  if (!hsId) return toast('Chọn học sinh.', 'warn');
+  if (!f1 || !f2) return toast('Cần đủ 2 file ghi âm.', 'warn');
+  const grade = $('#upGrade').checked, deId = S.up.deId;
+  try {
+    busy(grade ? 'Đang tải lên và AI đang chấm… (khoảng 1 phút)' : 'Đang tải lên…');
+    const b = await uploadPair(deId, hsId, $('#upThe').value, f1, f2, grade);
+    done(); closeModal(); toast('Đã tải bài lên' + (grade ? ' và AI đã chấm.' : '.'), 'ok');
+    S.ch.deId = deId; S.ch.cur = null;
+    await viewCham(); openBai(b.id);
+  } catch (e) { done(); toast(e.message, 'err'); if (S.tab === 'cham') loadCham(); }
+}
+async function upParse(files) {
+  const re = /^(\d{1,2}[A-Za-z]\w*?)[\s_\-.]+(\d{1,3})[\s_\-.]+(?:file|f|p|part)?\s*([12])(?:[\s_\-.]+(?:the|thẻ|t)?\s*(\d{1,2}))?$/i;
+  const groups = {}, bad = [];
+  [...files].forEach(f => {
+    const m = f.name.replace(/\.[^.]+$/, '').trim().match(re);
+    if (!m) { bad.push(f.name); return; }
+    const lop = m[1].toUpperCase(), stt = String(+m[2]), k = lop + '|' + stt;
+    groups[k] = groups[k] || { lop: lop, stt: stt, the: '' };
+    groups[k]['f' + m[3]] = f;
+    if (m[4]) groups[k].the = String(+m[4]);
+  });
+  const arr = Object.values(groups);
+  try {
+    busy('Đang đối chiếu danh sách học sinh…');
+    for (const g of arr) {
+      const list = await studentsOf(g.lop);
+      g.hs = list.find(h => String(+h.stt) === g.stt) || null;
+    }
+    done();
+  } catch (e) { done(); toast(e.message, 'err'); }
+  S.up.groups = arr;
+  $('#upTbl').innerHTML = `<div class="tbl-wrap"><table><tr><th>Lớp</th><th>STT</th><th>Học sinh</th><th class="num">File 1</th><th class="num">File 2</th><th class="num">Thẻ</th></tr>
+    ${arr.map(g => `<tr><td>${esc(g.lop)}</td><td>${g.stt}</td><td>${g.hs ? esc(g.hs.hoTen) : '<span style="color:#be123c">Không có trong danh sách</span>'}</td>
+      <td class="num">${g.f1 ? '✅' : '❌'}</td><td class="num">${g.f2 ? '✅' : '❌'}</td><td class="num">${g.the || 'AI đoán'}</td></tr>`).join('')}</table></div>
+    ${bad.length ? `<div class="alert warn">Bỏ qua ${bad.length} file sai tên: ${bad.map(esc).join(', ')}</div>` : ''}
+    <p class="hint">${arr.filter(g => g.hs && g.f1 && g.f2).length} học sinh đủ điều kiện tải lên.</p>`;
+}
+async function upBatchGo() {
+  const ok = (S.up.groups || []).filter(g => g.hs && g.f1 && g.f2);
+  if (!ok.length) return toast('Chưa có học sinh nào đủ 2 file hợp lệ.', 'warn');
+  const grade = $('#upGrade').checked, deId = S.up.deId;
+  await gradeQueue(ok.map(g => ({ label: g.lop + ' · ' + g.stt + '. ' + g.hs.hoTen, graded: grade,
+    run: () => uploadPair(deId, g.hs.id, g.the, g.f1, g.f2, grade) })), 'Tải lên ' + ok.length + ' bài');
+  S.ch.deId = deId; S.ch.cur = null;
+  if (S.tab === 'cham') await viewCham();
+}
+
+/* ---------- BẢNG ĐIỂM ---------- */
+async function viewDiem() {
+  if (!S.ad.exams.length) return noExam();
+  S.bd = S.bd || { deId: (S.ch && S.ch.deId) || defExam(), lop: '' };
+  if (!examById(S.bd.deId)) S.bd.deId = defExam();
+  const de = examById(S.bd.deId);
+  app.innerHTML = `<div class="card bar">
+      <select onchange="S.bd.deId=this.value;S.bd.lop='';viewDiem()">${examOpts(S.bd.deId)}</select>
+      <select onchange="S.bd.lop=this.value;loadDiem()">${lopOpts(de, S.bd.lop)}</select>
+      <button class="btn soft" onclick="loadDiem()">↻</button>
+      <button class="btn green" onclick="exportDiem()">⬇ Xuất Excel</button>
+      <button class="btn primary" onclick="printPhieu()">🖨 In phiếu nhận xét</button>
+      <button class="btn line" onclick="publishAll(true)">📢 Công bố bài đã duyệt</button>
+      <button class="btn line" onclick="publishAll(false)">Thu hồi công bố</button>
+    </div><div id="bdStats"></div><div class="card" id="bdTbl"></div>`;
+  loadDiem();
+}
+async function loadDiem() {
+  try {
+    busy('Đang tải bảng điểm…');
+    const d = await api('listBai', { deId: S.bd.deId, lop: S.bd.lop });
+    done();
+    S.bd.data = d;
+    const rows = d.students.map(h => ({ h: h, b: d.bais.find(b => b.hsId === h.id) }));
+    d.bais.filter(b => !d.students.find(h => h.id === b.hsId)).forEach(b => rows.push({ h: { lop: b.lop, stt: b.stt, hoTen: b.hoTen }, b: b }));
+    S.bd.rows = rows;
+    const rb = d.rubric, mx = rbMax(rb);
+    $('#bdTbl').innerHTML = `<div class="tbl-wrap"><table><tr><th>Lớp</th><th>STT</th><th>Họ tên</th><th class="num">Thẻ</th>
+      ${rb.cacY.map(c => `<th class="num" title="${esc(c.ten)}">Ý${c.y}</th>`).join('')}<th class="num">Tổng/${num(mx)}</th><th class="num">Thang 10</th><th>Trạng thái</th><th class="num">CB</th></tr>
+      ${rows.map(({ h, b }) => `<tr><td>${esc(h.lop)}</td><td>${esc(h.stt)}</td><td>${b ? `<a class="link" onclick="gotoBai('${b.id}')">${esc(h.hoTen)}</a>` : esc(h.hoTen)}</td>
+        <td class="num">${b ? esc(b.the || '') : ''}</td>
+        ${rb.cacY.map((c, i) => `<td class="num">${b && b.scores ? num(b.scores[i]) : ''}</td>`).join('')}
+        <td class="num"><b>${b && b.diem != null ? num(b.diem) : ''}</b></td><td class="num">${b && b.diem != null ? num(b.diem / mx * 10) : ''}</td>
+        <td>${b ? badge(b.trangThai) : '<span class="badge b-gray">Chưa nộp</span>'}</td><td class="num">${b && b.congBo ? '📢' : ''}</td></tr>`).join('')}
+      </table></div>`;
+    renderStats(rows, rb);
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+function renderStats(rows, rb) {
+  const sc = rows.map(r => r.b).filter(b => b && b.diem != null);
+  const mx = rbMax(rb);
+  const cnt = st => rows.filter(r => r.b && r.b.trangThai === st).length;
+  const avg = sc.length ? sc.reduce((a, b) => a + b.diem, 0) / sc.length : null;
+  const per = rb.cacY.map((c, i) => {
+    const v = sc.filter(b => b.scores && b.scores[i] != null).map(b => b.scores[i]);
+    return { c: c, avg: v.length ? v.reduce((a, x) => a + x, 0) / v.length : null };
+  });
+  const band = [['Dưới 5', x => x < 5], ['5 – dưới 6,5', x => x >= 5 && x < 6.5], ['6,5 – dưới 8', x => x >= 6.5 && x < 8], ['Từ 8 trở lên', x => x >= 8]];
+  $('#bdStats').innerHTML = `<div class="card"><div class="kpis">
+      <div class="kpi"><b>${rows.length}</b>Học sinh</div><div class="kpi"><b>${rows.filter(r => r.b && r.b.trangThai !== 'dang_lam').length}</b>Đã nộp</div>
+      <div class="kpi"><b>${cnt('gv_duyet')}</b>GV đã duyệt</div><div class="kpi"><b>${avg != null ? num(avg) : '–'}</b>Điểm TB /${num(mx)}</div></div>
+    ${sc.length ? `<h3>Lớp mạnh/yếu ở tiêu chí nào? (điểm TB so với tối đa)</h3><div class="stat-bars">
+      ${per.map(p => { const pc = p.avg != null ? p.avg / maxOf(p.c) * 100 : 0;
+        return `<div class="sb"><span>${p.c.y}. ${esc(p.c.ten)}</span><div class="tr2"><div style="width:${pc}%"></div></div><b>${p.avg != null ? Math.round(pc) + '%' : '–'}</b></div>`; }).join('')}</div>
+      <h3>Phân bố điểm (thang 10)</h3><div class="chips">${band.map(([t, f]) => `<span class="chip">${t}: <b>${sc.filter(b => f(b.diem / mx * 10)).length}</b></span>`).join('')}</div>` : '<p class="muted">Chưa có bài nào có điểm.</p>'}</div>`;
+}
+async function gotoBai(id) {
+  S.ch = Object.assign(S.ch || {}, { deId: S.bd.deId, lop: S.bd.lop, st: '', cur: null });
+  S.tab = 'cham'; setTabs(ADMIN_TABS, 'cham');
+  await viewCham(); openBai(id);
+}
+async function publishAll(v) {
+  const rows = (S.bd.rows || []).map(r => r.b).filter(Boolean);
+  const ids = rows.filter(b => v ? b.trangThai === 'gv_duyet' && !b.congBo : b.congBo).map(b => b.id);
+  if (!ids.length) return toast(v ? 'Không có bài đã duyệt nào chưa công bố.' : 'Chưa có bài nào được công bố.', 'warn');
+  if (!(await ask((v ? 'Công bố' : 'Thu hồi công bố') + ` <b>${ids.length}</b> bài?`))) return;
+  try { busy(); const d = await api('setPublish', { ids: ids, value: v }); done(); toast('Đã cập nhật ' + d.count + ' bài.', 'ok'); loadDiem(); }
+  catch (e) { done(); toast(e.message, 'err'); }
+}
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = res; s.onerror = () => rej(new Error('Không tải được thư viện Excel.'));
+    document.head.appendChild(s);
+  });
+}
+async function saveXlsx(aoa, sheetName, fileName, widths) {
+  try {
+    busy('Đang tạo file Excel…'); await loadXLSX(); done();
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    if (widths) ws['!cols'] = widths.map(w => ({ wch: w }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    XLSX.writeFile(wb, fileName);
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+function exportDiem() {
+  const d = S.bd.data; if (!d) return;
+  const rb = d.rubric, mx = rbMax(rb), de = examById(S.bd.deId);
+  const head = ['Lớp', 'STT', 'Họ và tên', 'Thẻ'].concat(rb.cacY.map(c => 'Ý' + c.y + ' ' + c.ten), ['Tổng /' + mx, 'Thang 10', 'Trạng thái', 'Nhận xét']);
+  const aoa = [head].concat(S.bd.rows.map(({ h, b }) => [h.lop, h.stt, h.hoTen, b ? b.the : '']
+    .concat(rb.cacY.map((c, i) => b && b.scores ? b.scores[i] : ''),
+      [b && b.diem != null ? b.diem : '', b && b.diem != null ? Math.round(b.diem / mx * 100) / 10 : '', b ? STATUS[b.trangThai][0] : 'Chưa nộp', b ? b.nhanXet : ''])));
+  saveXlsx(aoa, 'Bang diem', ('Diem ' + de.ten + (S.bd.lop ? ' ' + S.bd.lop : '')).replace(/[^\p{L}\p{N} _.-]/gu, '') + '.xlsx',
+    [7, 5, 26, 6].concat(rb.cacY.map(() => 10), [9, 9, 13, 60]));
+}
+function printPhieu() {
+  const d = S.bd.data; if (!d) return;
+  const rb = d.rubric, mx = rbMax(rb), de = examById(S.bd.deId);
+  const list = S.bd.rows.filter(r => r.b && r.b.diem != null);
+  if (!list.length) return toast('Chưa có bài nào có điểm để in.', 'warn');
+  $('#printArea').innerHTML = list.map(({ h, b }) => `<div class="pg">
+    <h2 style="margin:0">PHIẾU NHẬN XÉT BÀI NÓI</h2><div>${esc(de.ten)}${de.unit ? ' · ' + esc(de.unit) : ''}</div>
+    <p><b>Họ tên:</b> ${esc(h.hoTen)} &nbsp; <b>Lớp:</b> ${esc(h.lop)} &nbsp; <b>STT:</b> ${esc(h.stt)} &nbsp; <b>Thẻ:</b> ${esc(b.the || '')}</p>
+    <table border="1" style="border-collapse:collapse;width:100%"><tr><th>Tiêu chí</th><th>Điểm</th><th>Tối đa</th></tr>
+    ${rb.cacY.map((c, i) => `<tr><td>${c.y}. ${esc(c.ten)}</td><td style="text-align:center">${b.scores ? num(b.scores[i]) : ''}</td><td style="text-align:center">${num(maxOf(c))}</td></tr>`).join('')}
+    <tr><td><b>TỔNG</b></td><td style="text-align:center"><b>${num(b.diem)}</b></td><td style="text-align:center">${num(mx)}</td></tr></table>
+    <p><b>Nhận xét:</b> ${esc(b.nhanXet)}</p>
+    ${b.diemManh ? `<p><b>Điểm mạnh:</b> ${esc(b.diemManh)}</p>` : ''}${b.canCaiThien ? `<p><b>Cần cải thiện:</b> ${esc(b.canCaiThien)}</p>` : ''}
+    <p style="text-align:right;margin-top:20px"><i>Giáo viên</i></p></div>`).join('');
+  setTimeout(() => window.print(), 300);
+}
+
+/* ---------- ĐỀ THI ---------- */
+function viewDe() {
+  if (S.ed) return renderExamEditor();
+  app.innerHTML = `<div class="card row between"><div><h2>Đề thi</h2><div class="muted">${S.ad.exams.length} đề</div></div>
+      <button class="btn primary" onclick="editExam()">＋ Tạo đề mới</button></div>
+    ${S.ad.exams.map(e => `<div class="card exam-it"><div><b style="font-size:17px">${esc(e.ten)}</b>
+        <span class="badge ${e.trangThai === 'mo' ? 'b-green' : 'b-gray'}">${e.trangThai === 'mo' ? 'Đang mở' : 'Đã đóng'}</span>
+        <div class="muted">Khối ${esc(e.khoi)}${e.unit ? ' · ' + esc(e.unit) : ''} · ${e.lops ? 'Lớp ' + esc(e.lops) : 'Cả khối'} · ${e.social.questions.length} câu hỏi · ${e.topic.cards.length} thẻ</div></div>
+      <div class="row"><button class="btn soft sm" onclick="editExam('${e.id}')">✎ Sửa</button>
+        <button class="btn line sm" onclick="editExam('${e.id}',true)">⧉ Nhân bản</button>
+        <button class="btn line sm" onclick="toggleExam('${e.id}')">${e.trangThai === 'mo' ? '🔒 Đóng' : '🔓 Mở'}</button>
+        <button class="btn line sm" onclick="delExam('${e.id}')">🗑</button></div></div>`).join('')}`;
+}
+function blankExam() {
+  return { ten: '', khoi: '11', unit: '', rubricId: '', lops: '', trangThai: 'dong', maxGiay1: 180, maxGiay2: 240,
+    social: { questions: [], huongCham: '' }, topic: { cards: [{ chuDe: '', goiY: [], tuVung: [], thaoLuan: [] }], huongCham: '' } };
+}
+function editExam(id, dup) {
+  if (!id) S.ed = blankExam();
+  else { S.ed = copy(examById(id)); if (dup) { delete S.ed.id; S.ed.ten += ' (bản sao)'; S.ed.trangThai = 'dong'; } }
+  renderExamEditor();
+}
+function renderExamEditor() {
+  const e = S.ed;
+  const rbs = S.ad.rubrics;
+  app.innerHTML = `<div class="card narrow" style="max-width:900px">
+    <div class="row between"><h2>${e.id ? 'Sửa đề' : 'Tạo đề mới'}</h2><button class="btn line sm" onclick="S.ed=null;viewDe()">✕ Đóng</button></div>
+    <details ${e.id ? '' : 'open'}><summary>🤖 Nhập nhanh: dán cả đề, AI tự tách vào các ô</summary>
+      <textarea id="aiText" rows="7" style="width:100%;margin-top:8px" placeholder="Dán nguyên văn đề (Social interaction, các thẻ Topic, câu hỏi thảo luận, hướng dẫn chấm nếu có)…"></textarea>
+      <div class="row end"><button class="btn soft" onclick="aiParseExam()">🤖 Tách đề</button></div></details>
+    <div class="grid2"><label>Tên đề<input id="edTen" value="${esc(e.ten)}" placeholder="vd: Speaking Cuối kì I – Khối 11"></label>
+      <label>Unit / chủ điểm<input id="edUnit" value="${esc(e.unit)}" placeholder="vd: Unit 1–5"></label></div>
+    <div class="grid3"><label>Khối<select id="edKhoi"><option ${e.khoi == 11 ? 'selected' : ''}>11</option><option ${e.khoi == 12 ? 'selected' : ''}>12</option></select></label>
+      <label>Rubric<select id="edRb"><option value="">Rubric chuẩn theo khối</option>${rbs.map(r => `<option value="${r.id}" ${r.id === e.rubricId ? 'selected' : ''}>${esc(r.ten)}</option>`).join('')}</select></label>
+      <label>Trạng thái<select id="edSt"><option value="dong" ${e.trangThai !== 'mo' ? 'selected' : ''}>Đóng (HS chưa thấy)</option><option value="mo" ${e.trangThai === 'mo' ? 'selected' : ''}>Mở cho HS làm</option></select></label></div>
+    <div class="grid3"><label>Lớp được làm<input id="edLops" value="${esc(e.lops)}" placeholder="để trống = cả khối"></label>
+      <label>Thời gian tối đa File 1 (giây)<input id="edM1" type="number" value="${e.maxGiay1}"></label>
+      <label>Thời gian tối đa File 2 (giây)<input id="edM2" type="number" value="${e.maxGiay2}"></label></div>
+    <h3>File 1 · Social interaction</h3>
+    <label>Câu hỏi (mỗi dòng 1 câu)<textarea id="edQs" rows="5">${esc(e.social.questions.join('\n'))}</textarea></label>
+    <label>Hướng chấm của GV cho File 1<textarea id="edH1" rows="3" placeholder="vd: Câu 2 cần nêu ít nhất 2 hoạt động; chấp nhận câu trả lời ngắn ở câu 1…">${esc(e.social.huongCham)}</textarea></label>
+    <h3>File 2 · Topic presentation (thẻ chủ đề)</h3>
+    <div id="edCards">${e.topic.cards.map((c, i) => `<div class="card-ed">
+      <div class="row between"><b>Thẻ ${i + 1}</b><button class="btn line sm" onclick="delCard(${i})">🗑 Xoá thẻ</button></div>
+      <label>Chủ đề<input id="cTopic${i}" value="${esc(c.chuDe)}"></label>
+      <div class="grid2"><label>Gợi ý trên thẻ (mỗi dòng 1 ý)<textarea id="cCue${i}" rows="3">${esc((c.goiY || []).join('\n'))}</textarea></label>
+        <label>Từ vựng mong đợi (cách nhau dấu phẩy)<textarea id="cVoc${i}" rows="3">${esc((c.tuVung || []).join(', '))}</textarea></label></div>
+      <label>Câu hỏi thảo luận sau bài nói (mỗi dòng 1 câu)<textarea id="cDis${i}" rows="2">${esc((c.thaoLuan || []).join('\n'))}</textarea></label></div>`).join('')}</div>
+    <button class="btn soft sm" onclick="addCard()">＋ Thêm thẻ</button>
+    <label>Hướng chấm của GV cho File 2<textarea id="edH2" rows="3" placeholder="vd: Thẻ 2 bắt buộc nêu được 2 giải pháp; ưu tiên câu có mệnh đề quan hệ…">${esc(e.topic.huongCham)}</textarea></label>
+    <div class="sticky"><span class="muted sm">AI sẽ chấm bám theo câu hỏi, thẻ và hướng chấm ở trên.</span>
+      <div class="row"><button class="btn line" onclick="S.ed=null;viewDe()">Huỷ</button><button class="btn primary" onclick="saveExam()">💾 Lưu đề</button></div></div>
+  </div>`;
+}
+function syncExam() {
+  const e = S.ed;
+  e.ten = $('#edTen').value; e.unit = $('#edUnit').value; e.khoi = $('#edKhoi').value; e.rubricId = $('#edRb').value;
+  e.trangThai = $('#edSt').value; e.lops = $('#edLops').value; e.maxGiay1 = +$('#edM1').value || 180; e.maxGiay2 = +$('#edM2').value || 240;
+  e.social = { questions: lines($('#edQs').value), huongCham: $('#edH1').value };
+  e.topic = { cards: e.topic.cards.map((c, i) => ({ chuDe: $('#cTopic' + i).value, goiY: lines($('#cCue' + i).value),
+    tuVung: $('#cVoc' + i).value.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean), thaoLuan: lines($('#cDis' + i).value) })), huongCham: $('#edH2').value };
+}
+function addCard() { syncExam(); S.ed.topic.cards.push({ chuDe: '', goiY: [], tuVung: [], thaoLuan: [] }); renderExamEditor(); }
+function delCard(i) { syncExam(); S.ed.topic.cards.splice(i, 1); renderExamEditor(); }
+async function aiParseExam() {
+  const t = $('#aiText').value.trim();
+  if (t.length < 20) return toast('Dán nội dung đề vào ô trước nhé.', 'warn');
+  syncExam();
+  try {
+    busy('🤖 AI đang đọc và tách đề…');
+    const d = await api('parseExam', { text: t, khoi: S.ed.khoi });
+    done();
+    const e = S.ed;
+    if (d.ten && !e.ten) e.ten = d.ten;
+    if (d.unit && !e.unit) e.unit = d.unit;
+    if (d.social) { e.social.questions = d.social.questions || []; if (d.social.huongCham) e.social.huongCham = d.social.huongCham; }
+    if (d.topic) { if ((d.topic.cards || []).length) e.topic.cards = d.topic.cards; if (d.topic.huongCham) e.topic.huongCham = d.topic.huongCham; }
+    renderExamEditor();
+    toast('AI đã tách đề. Lu kiểm tra lại rồi bấm Lưu nhé.', 'ok');
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+async function saveExam() {
+  syncExam();
+  const e = S.ed;
+  if (!e.ten.trim()) return toast('Đề cần có tên.', 'warn');
+  if (!e.social.questions.length) return toast('Phần Social interaction chưa có câu hỏi.', 'warn');
+  if (!e.topic.cards.filter(c => c.chuDe.trim()).length) return toast('Cần ít nhất 1 thẻ chủ đề.', 'warn');
+  try {
+    busy('Đang lưu đề…');
+    const saved = await api('saveExam', { exam: e });
+    done();
+    const i = S.ad.exams.findIndex(x => x.id === saved.id);
+    if (i >= 0) S.ad.exams[i] = saved; else S.ad.exams.push(saved);
+    S.ed = null; toast('Đã lưu đề.', 'ok'); viewDe();
+  } catch (err) { done(); toast(err.message, 'err'); }
+}
+async function toggleExam(id) {
+  const e = copy(examById(id)); e.trangThai = e.trangThai === 'mo' ? 'dong' : 'mo';
+  try { busy(); const s = await api('saveExam', { exam: e }); done(); S.ad.exams[S.ad.exams.findIndex(x => x.id === id)] = s; viewDe(); toast(s.trangThai === 'mo' ? 'Đã mở đề cho học sinh.' : 'Đã đóng đề.', 'ok'); }
+  catch (err) { done(); toast(err.message, 'err'); }
+}
+async function delExam(id) {
+  if (!(await ask('Xoá đề <b>' + esc(examById(id).ten) + '</b>?', 'Xoá'))) return;
+  try { busy(); await api('deleteExam', { id: id }); done(); S.ad.exams = S.ad.exams.filter(x => x.id !== id); viewDe(); }
+  catch (err) { done(); toast(err.message, 'err'); }
+}
+
+/* ---------- RUBRIC ---------- */
+function viewRubric() {
+  if (!S.rb || !S.ad.rubrics.find(r => r.id === S.rb.id) && S.rb.id) S.rb = copy(S.ad.rubrics[0]);
+  renderRubric();
+}
+function renderRubric() {
+  const r = S.rb;
+  app.innerHTML = `<div class="card bar"><select onchange="S.rb=copy(S.ad.rubrics.find(x=>x.id===this.value));renderRubric()">
+      ${S.ad.rubrics.map(x => `<option value="${x.id}" ${x.id === r.id ? 'selected' : ''}>${esc(x.ten)}</option>`).join('')}
+      ${!r.id ? '<option selected>(rubric mới – chưa lưu)</option>' : ''}</select>
+    <button class="btn line" onclick="dupRubric()">⧉ Nhân bản</button>
+    ${r.id && r.id !== 'RB11' && r.id !== 'RB12' ? '<button class="btn line" onclick="delRubric()">🗑 Xoá</button>' : ''}</div>
+  <div class="card narrow" style="max-width:980px">
+    <div class="grid2" style="grid-template-columns:1fr 140px"><label>Tên rubric<input id="rbTen" value="${esc(r.ten)}"></label>
+      <label>Khối<select id="rbKhoi"><option ${r.khoi == 11 ? 'selected' : ''}>11</option><option ${r.khoi == 12 ? 'selected' : ''}>12</option></select></label></div>
+    ${r.cacY.map((c, i) => `<div class="card-ed">
+      <div class="row between"><b>Ý ${i + 1}</b><button class="btn line sm" onclick="rbDelY(${i})">🗑 Xoá ý</button></div>
+      <div class="grid2" style="grid-template-columns:1fr 240px"><label>Tên tiêu chí<input id="yTen${i}" value="${esc(c.ten)}"></label>
+        <label>Chấm trên<select id="yPv${i}">${Object.keys(PV).map(k => `<option value="${k}" ${String(c.phamVi) === k ? 'selected' : ''}>${PV[k]}</option>`).join('')}</select></label></div>
+      ${c.mucs.map((m, j) => `<div class="mucrow"><input id="m${i}_${j}d" type="number" step="0.05" min="0" value="${m.d}">
+        <textarea id="m${i}_${j}m" rows="2">${esc(m.m)}</textarea><button class="x" onclick="rbDelM(${i},${j})" title="Xoá mức">✕</button></div>`).join('')}
+      <button class="btn soft sm" onclick="rbAddM(${i})">＋ Thêm mức</button></div>`).join('')}
+    <button class="btn soft" onclick="rbAddY()">＋ Thêm tiêu chí</button>
+    <div class="sticky"><span>Tổng điểm tối đa: <b id="rbTot">${num(rbMax(r))}</b> ${Math.abs(rbMax(r) - 2) > 1e-6 ? '<span class="badge b-amber">nên bằng 2,0</span>' : ''}</span>
+      <button class="btn primary" onclick="saveRubric()">💾 Lưu rubric</button></div>
+  </div>`;
+}
+function syncRubric() {
+  const r = S.rb;
+  r.ten = $('#rbTen').value; r.khoi = +$('#rbKhoi').value;
+  r.cacY = r.cacY.map((c, i) => ({ y: i + 1, ten: $('#yTen' + i).value, phamVi: $('#yPv' + i).value,
+    mucs: c.mucs.map((m, j) => ({ d: +$('#m' + i + '_' + j + 'd').value || 0, m: $('#m' + i + '_' + j + 'm').value })) }));
+}
+function rbAddY() { syncRubric(); S.rb.cacY.push({ ten: '', phamVi: '12', mucs: [{ d: 0.25, m: '' }, { d: 0.2, m: '' }, { d: 0.1, m: '' }, { d: 0, m: '' }] }); renderRubric(); }
+function rbDelY(i) { syncRubric(); S.rb.cacY.splice(i, 1); renderRubric(); }
+function rbAddM(i) { syncRubric(); S.rb.cacY[i].mucs.push({ d: 0, m: '' }); renderRubric(); }
+function rbDelM(i, j) { syncRubric(); if (S.rb.cacY[i].mucs.length <= 2) return toast('Mỗi ý cần ít nhất 2 mức.', 'warn'); S.rb.cacY[i].mucs.splice(j, 1); renderRubric(); }
+function dupRubric() { syncRubric(); S.rb = copy(S.rb); delete S.rb.id; S.rb.ten += ' (bản sao)'; renderRubric(); toast('Đã tạo bản sao, sửa rồi bấm Lưu.', 'ok'); }
+async function saveRubric() {
+  syncRubric();
+  try {
+    busy('Đang lưu…');
+    const r = await api('saveRubric', { rubric: S.rb });
+    done();
+    const i = S.ad.rubrics.findIndex(x => x.id === r.id);
+    if (i >= 0) S.ad.rubrics[i] = r; else S.ad.rubrics.push(r);
+    S.rb = copy(r); renderRubric(); toast('Đã lưu rubric.', 'ok');
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+async function delRubric() {
+  if (!(await ask('Xoá rubric <b>' + esc(S.rb.ten) + '</b>?', 'Xoá'))) return;
+  try { busy(); await api('deleteRubric', { id: S.rb.id }); done(); S.ad.rubrics = S.ad.rubrics.filter(x => x.id !== S.rb.id); S.rb = copy(S.ad.rubrics[0]); renderRubric(); }
+  catch (e) { done(); toast(e.message, 'err'); }
+}
+
+/* ---------- HỌC SINH ---------- */
+async function viewHs() {
+  S.hsv = S.hsv || { lop: S.ad.classes[0] || '' };
+  app.innerHTML = `<div class="card bar"><select onchange="S.hsv.lop=this.value;loadHs()"><option value="">Tất cả lớp</option>
+      ${S.ad.classes.map(l => `<option ${l === S.hsv.lop ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
+    <button class="btn primary" onclick="openImport()">＋ Nhập danh sách</button>
+    <button class="btn line" onclick="printSlips()">🖨 In phiếu tài khoản</button>
+    <button class="btn green" onclick="exportAcc()">⬇ Xuất Excel tài khoản</button></div>
+    <div class="card" id="hsTbl"></div>`;
+  loadHs();
+}
+async function loadHs() {
+  try {
+    busy('Đang tải…'); const list = await api('listStudents', { lop: S.hsv.lop }); done();
+    S.hsv.list = list; S.stuCache = {};
+    $('#hsTbl').innerHTML = list.length ? `<div class="tbl-wrap"><table><tr><th>Lớp</th><th>STT</th><th>Họ tên</th><th>Tài khoản</th><th>Mật khẩu ban đầu</th><th>Google</th><th></th></tr>
+      ${list.map(h => `<tr><td>${esc(h.lop)}</td><td>${esc(h.stt)}</td><td>${esc(h.hoTen)}</td><td><code>${esc(h.coMatKhau ? h.username : '')}</code></td>
+        <td>${h.mkBanDau ? '<code>' + esc(h.mkBanDau) + '</code>' : h.coMatKhau ? '<span class="muted sm">em đã đổi</span>' : ''}</td>
+        <td class="sm">${esc(h.email || '')}</td>
+        <td><div class="row" style="flex-wrap:nowrap"><button class="btn soft sm" title="Cấp lại mật khẩu" onclick="resetPw('${h.id}')">🔑</button>
+          <button class="btn line sm" title="Sửa" onclick="editHs('${h.id}')">✎</button><button class="btn line sm" title="Xoá" onclick="delHs('${h.id}')">🗑</button></div></td></tr>`).join('')}</table></div>`
+      : `<p class="muted center">Chưa có học sinh. Bấm “＋ Nhập danh sách” để dán từ Excel.</p>`;
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+function openImport() {
+  showModal(`<div class="row between"><h2>Nhập danh sách học sinh</h2><button class="btn line sm" onclick="closeModal()">✕</button></div>
+    <p class="hint">Dán từ Excel 3 cột: <b>Lớp | STT | Họ và tên</b> (mỗi em 1 dòng). Web tự tạo tài khoản dạng <code>11a7_05</code> và mật khẩu 6 số; em đổi mật khẩu ở lần đăng nhập đầu.
+    Em nào đã có (cùng lớp, cùng STT) sẽ chỉ cập nhật họ tên.</p>
+    <textarea id="imTxt" rows="10" style="width:100%" placeholder="11A7	1	Nguyễn Văn An&#10;11A7	2	Trần Thị Bình"></textarea>
+    <div class="row end"><button class="btn primary" onclick="doImport()">Nhập</button></div>`);
+}
+async function doImport() {
+  const rows = lines($('#imTxt').value).map(l => {
+    let p = l.split('\t');
+    if (p.length < 3) { const m = l.match(/^(\S+)[\s,;]+(\d+)[\s,;]+(.+)$/); p = m ? [m[1], m[2], m[3]] : []; }
+    return p.length >= 3 ? { lop: p[0].trim(), stt: p[1].trim(), hoTen: p.slice(2).join(' ').trim() } : null;
+  }).filter(Boolean);
+  if (!rows.length) return toast('Không đọc được dòng nào. Kiểm tra lại định dạng.', 'warn');
+  try {
+    busy('Đang tạo tài khoản…'); const out = await api('importStudents', { rows: rows }); await loadAdmin(); done();
+    closeModal(); toast(`Đã nhập ${out.length} học sinh (${out.filter(x => x.moi).length} tài khoản mới).`, 'ok');
+    S.hsv.lop = rows[0].lop.toUpperCase(); viewHs();
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+async function resetPw(id) {
+  const h = S.hsv.list.find(x => x.id === id);
+  if (!(await ask(`Cấp lại mật khẩu cho <b>${esc(h.hoTen)}</b>?`, 'Cấp lại'))) return;
+  try { busy(); const d = await api('resetPassword', { id: id }); done(); toast(`Tài khoản ${d.username} · mật khẩu mới ${d.mkBanDau}`, 'ok'); loadHs(); }
+  catch (e) { done(); toast(e.message, 'err'); }
+}
+function editHs(id) {
+  const h = S.hsv.list.find(x => x.id === id);
+  showModal(`<h2>Sửa thông tin học sinh</h2><div class="grid3"><label>Lớp<input id="ehLop" value="${esc(h.lop)}"></label>
+    <label>STT<input id="ehStt" value="${esc(h.stt)}"></label><label>Họ tên<input id="ehTen" value="${esc(h.hoTen)}"></label></div>
+    <label>Email Google đã liên kết (xoá trống để huỷ liên kết)<input id="ehMail" value="${esc(h.email || '')}"></label>
+    <div class="row end"><button class="btn line" onclick="closeModal()">Huỷ</button><button class="btn primary" onclick="saveHs('${id}')">Lưu</button></div>`);
+}
+async function saveHs(id) {
+  try {
+    busy(); await api('updateStudent', { hs: { id: id, lop: $('#ehLop').value, stt: $('#ehStt').value, hoTen: $('#ehTen').value, email: $('#ehMail').value } }); done();
+    closeModal(); loadHs();
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+async function delHs(id) {
+  const h = S.hsv.list.find(x => x.id === id);
+  if (!(await ask(`Xoá học sinh <b>${esc(h.hoTen)}</b>?`, 'Xoá'))) return;
+  try { busy(); await api('deleteStudent', { id: id }); done(); loadHs(); } catch (e) { done(); toast(e.message, 'err'); }
+}
+function siteUrl() { return location.href.split('#')[0].split('?')[0]; }
+function printSlips() {
+  const list = (S.hsv.list || []).filter(h => h.mkBanDau);
+  if (!list.length) return toast('Không có tài khoản nào còn mật khẩu ban đầu để in.', 'warn');
+  $('#printArea').innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${list.map(h => `<div class="slip">
+    <b>${esc(S.cfg.title)}</b><div>Họ tên: <b>${esc(h.hoTen)}</b> · Lớp ${esc(h.lop)}</div>
+    <div>Tài khoản: <b>${esc(h.username)}</b> · Mật khẩu: <b>${esc(h.mkBanDau)}</b></div>
+    <div style="font-size:11px">Vào: ${esc(siteUrl())} · Đổi mật khẩu ở lần đầu đăng nhập.</div></div>`).join('')}</div>`;
+  setTimeout(() => window.print(), 300);
+}
+function exportAcc() {
+  const list = S.hsv.list || [];
+  saveXlsx([['Lớp', 'STT', 'Họ và tên', 'Tài khoản', 'Mật khẩu ban đầu', 'Email Google']].concat(
+    list.map(h => [h.lop, h.stt, h.hoTen, h.coMatKhau ? h.username : '', h.mkBanDau || '', h.email || ''])),
+    'Tai khoan', 'Tai khoan hoc sinh' + (S.hsv.lop ? ' ' + S.hsv.lop : '') + '.xlsx', [7, 5, 26, 14, 16, 28]);
+}
+
+/* ---------- CÀI ĐẶT ---------- */
+function viewCaiDat() {
+  const s = S.ad.settings;
+  app.innerHTML = `<div class="card narrow">
+    <h2>Cài đặt</h2>
+    <label>Tên web<input id="stTitle" value="${esc(s.title)}"></label>
+    <h3>🤖 Gemini AI</h3>
+    <label>Gemini API key<input id="stKey" type="password" autocomplete="off" placeholder="${s.hasKey ? '✅ Đã lưu key · nhập key mới nếu muốn thay' : 'Dán key lấy từ aistudio.google.com → Get API key'}"></label>
+    <label>Model<input id="stModel" list="mdList" value="${esc(s.model)}"><datalist id="mdList"></datalist></label>
+    <div class="row"><button class="btn soft sm" onclick="checkModels()">Kiểm tra key và lấy danh sách model</button><span id="mdMsg" class="muted sm"></span></div>
+    <label class="check"><input type="checkbox" id="stAuto" ${s.autoGrade ? 'checked' : ''}> AI tự chấm ngay khi học sinh nộp bài</label>
+    <label>Thời gian nghỉ giữa các bài khi chấm hàng loạt (giây)<input id="stDelay" type="number" min="0" value="${s.delaySec}"></label>
+    <p class="hint">Gói miễn phí giới hạn số lượt mỗi phút. Nếu hay gặp báo “hết lượt”, tăng thời gian nghỉ lên 30–40 giây.</p>
+    <h3>👤 Đăng nhập Google cho học sinh</h3>
+    <label>Google OAuth Client ID<input id="stCid" value="${esc(s.googleClientId)}" placeholder="xxxx.apps.googleusercontent.com · để trống = tắt"></label>
+    <label class="check"><input type="checkbox" id="stReg" ${s.allowSelfRegister ? 'checked' : ''}> Cho học sinh tự tạo tài khoản bằng Google</label>
+    <label>Danh sách lớp cho học sinh tự đăng ký (cách nhau dấu phẩy)<input id="stLops" value="${esc(s.lopDangKy)}" placeholder="vd: 11A7, 12A4, 12A6, 12A8"></label>
+    <h3>🔐 Mật khẩu giáo viên</h3>
+    <label>Mật khẩu mới (để trống nếu không đổi)<input id="stPw" type="password" autocomplete="new-password"></label>
+    <h3>🔗 Link cho học sinh</h3>
+    <div class="row"><code style="word-break:break-all">${esc(siteUrl())}</code><button class="btn line sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(siteUrl())}').then(()=>toast('Đã chép link.','ok'))">Chép</button></div>
+    <div class="sticky"><span></span><button class="btn primary" onclick="saveSettings()">💾 Lưu cài đặt</button></div>
+  </div>`;
+}
+async function checkModels() {
+  const key = $('#stKey').value.trim();
+  try {
+    busy('Đang kiểm tra…');
+    if (key) { S.ad.settings = await api('saveSettings', { settings: { apiKey: key } }); $('#stKey').value = ''; }
+    const list = await api('listModels');
+    done();
+    $('#mdList').innerHTML = list.map(m => `<option value="${esc(m)}">`).join('');
+    $('#mdMsg').textContent = '✅ Key hợp lệ · ' + list.length + ' model. Bấm vào ô Model để chọn.';
+  } catch (e) { done(); $('#mdMsg').textContent = ''; toast(e.message, 'err'); }
+}
+async function saveSettings() {
+  const st = { title: $('#stTitle').value, model: $('#stModel').value, autoGrade: $('#stAuto').checked, delaySec: $('#stDelay').value,
+    googleClientId: $('#stCid').value, allowSelfRegister: $('#stReg').checked, lopDangKy: $('#stLops').value };
+  if ($('#stKey').value.trim()) st.apiKey = $('#stKey').value.trim();
+  if ($('#stPw').value) st.newPassword = $('#stPw').value;
+  try {
+    busy('Đang lưu…'); S.ad.settings = await api('saveSettings', { settings: st }); S.cfg = await api('config'); done();
+    $('#appTitle').textContent = S.cfg.title; document.title = S.cfg.title;
+    toast('Đã lưu cài đặt.', 'ok'); viewCaiDat();
+  } catch (e) { done(); toast(e.message, 'err'); }
+}
+
+/* ---------------- khởi động ---------------- */
+async function boot() {
+  try { S.cfg = await api('config'); }
+  catch (e) {
+    app.innerHTML = `<div class="card narrow"><h2>Không kết nối được máy chủ</h2><p>${esc(e.message)}</p>
+      <p class="hint">Giáo viên kiểm tra lại link Web App (API_URL) trong file index.html.</p></div>`;
+    return;
+  }
+  document.title = S.cfg.title; $('#appTitle').textContent = S.cfg.title;
+  const ss = store.get('session');
+  if (ss && ss.token) {
+    S.token = ss.token; S.role = ss.role; S.via = ss.via || '';
+    try {
+      if (S.role === 'admin') { busy('Đang tải…'); await loadAdmin(); done(); return renderAdmin('cham'); }
+      return renderHsHome();
+    } catch (e) { done(); }
+  }
+  renderLogin(location.hash === '#admin' || location.hash === '#gv' ? 'gv' : 'hs');
+}
+window.addEventListener('beforeunload', e => { if (MR || (S.ex && (REC.ex1 || REC.ex2))) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+
+<script>
+/* ======================================================================
+   BẢN XEM THỬ (chỉ chạy khi API_URL để trống): máy chủ giả lập trong trình duyệt.
+   ====================================================================== */
+const DEMO_RUBRICS = [{"id":"RB11","ten":"Rubric chuẩn lớp 11","khoi":11,"cacY":[{"y":1,"ten":"Trả lời câu hỏi","phamVi":"1","mucs":[{"d":0.25,"m":"Trả lời đúng tất cả câu hỏi, mỗi câu có mở rộng ít nhất 2 câu (lý do/chi tiết)."},{"d":0.2,"m":"Trả lời đúng hầu hết câu hỏi, có mở rộng nhưng chưa đều."},{"d":0.1,"m":"Trả lời cụt (1 câu, chỉ Yes/No) hoặc lạc ý một số câu."},{"d":0,"m":"Không trả lời được, lạc đề hoàn toàn hoặc nói tiếng Việt."}]},{"y":2,"ten":"Độ trôi chảy","phamVi":"1","mucs":[{"d":0.25,"m":"Nói liền mạch, phản hồi nhanh, hầu như không ngập ngừng."},{"d":0.2,"m":"Đôi lúc ngập ngừng hoặc tự sửa nhưng không ảnh hưởng mạch nói."},{"d":0.1,"m":"Ngập ngừng nhiều, có quãng im lặng dài (trên 3 giây)."},{"d":0,"m":"Rời rạc từng từ, không thành câu."}]},{"y":3,"ten":"Nội dung và độ dài","phamVi":"2","mucs":[{"d":0.25,"m":"Đúng chủ đề, đủ các ý gợi ý trên thẻ; phần trình bày từ 1 phút trở lên."},{"d":0.2,"m":"Đúng chủ đề, thiếu 1 ý gợi ý hoặc trình bày từ 45 giây đến dưới 1 phút."},{"d":0.1,"m":"Thiếu nhiều ý hoặc trình bày từ 30 đến dưới 45 giây."},{"d":0,"m":"Lạc đề hoặc trình bày dưới 30 giây."}]},{"y":4,"ten":"Bố cục và liên kết","phamVi":"2","mucs":[{"d":0.25,"m":"Có mở bài – thân bài – kết bài rõ; dùng từ nối phù hợp (First, Also, Because, Finally…)."},{"d":0.2,"m":"Có bố cục; từ nối đơn giản hoặc lặp lại."},{"d":0.1,"m":"Bố cục chưa rõ, rất ít từ nối."},{"d":0,"m":"Các câu rời rạc, không có mạch."}]},{"y":5,"ten":"Từ vựng và ngữ pháp","phamVi":"2","mucs":[{"d":0.25,"m":"Dùng ít nhất 5 từ/cụm từ của Unit đúng ngữ cảnh; câu đúng thì, rất ít lỗi."},{"d":0.2,"m":"Dùng 3–4 từ của Unit; có lỗi nhỏ không ảnh hưởng nghĩa."},{"d":0.1,"m":"Từ vựng đơn giản, lặp; lỗi ngữ pháp thường xuyên nhưng vẫn hiểu được."},{"d":0,"m":"Từ vựng quá ít hoặc lỗi làm sai nghĩa."}]},{"y":6,"ten":"Phát âm","phamVi":"12","mucs":[{"d":0.25,"m":"Rõ, dễ hiểu; giữ âm cuối (-s, -ed, -t…); đúng trọng âm phần lớn từ; ngữ điệu tự nhiên."},{"d":0.2,"m":"Dễ hiểu; đôi lúc mất âm cuối hoặc sai trọng âm vài từ."},{"d":0.1,"m":"Thường mất âm cuối, sai trọng âm nhiều; người nghe phải cố mới hiểu."},{"d":0,"m":"Phần lớn khó hiểu."}]},{"y":7,"ten":"Nêu quan điểm (thảo luận)","phamVi":"2","mucs":[{"d":0.25,"m":"Hiểu câu hỏi thảo luận, nêu quan điểm rõ ràng ngay từ đầu."},{"d":0.2,"m":"Nêu được quan điểm nhưng chưa thật rõ hoặc chậm."},{"d":0.1,"m":"Quan điểm mơ hồ, hoặc cần gợi ý mới nói được."},{"d":0,"m":"Không phản hồi được câu hỏi."}]},{"y":8,"ten":"Lập luận và tương tác","phamVi":"2","mucs":[{"d":0.25,"m":"Lí giải thuyết phục với ít nhất 1 lý do và 1 ví dụ cụ thể."},{"d":0.2,"m":"Có lý do nhưng ví dụ chung chung."},{"d":0.1,"m":"Lí giải sơ sài, không có ví dụ."},{"d":0,"m":"Không lí giải được."}]}]},{"id":"RB12","ten":"Rubric chuẩn lớp 12","khoi":12,"cacY":[{"y":1,"ten":"Trả lời câu hỏi","phamVi":"1","mucs":[{"d":0.25,"m":"Trả lời đúng tất cả câu hỏi, mỗi câu mở rộng 2–3 câu, có lý do hoặc ví dụ."},{"d":0.2,"m":"Trả lời đúng, có mở rộng nhưng thiếu lý do/ví dụ ở một số câu."},{"d":0.1,"m":"Trả lời cụt (1 câu, chỉ Yes/No) hoặc lạc ý một số câu."},{"d":0,"m":"Không trả lời được, lạc đề hoàn toàn hoặc nói tiếng Việt."}]},{"y":2,"ten":"Độ trôi chảy","phamVi":"1","mucs":[{"d":0.25,"m":"Nói liền mạch, phản hồi nhanh, hầu như không ngập ngừng."},{"d":0.2,"m":"Đôi lúc ngập ngừng hoặc tự sửa nhưng không ảnh hưởng mạch nói."},{"d":0.1,"m":"Ngập ngừng nhiều, có quãng im lặng dài (trên 3 giây)."},{"d":0,"m":"Rời rạc từng từ, không thành câu."}]},{"y":3,"ten":"Nội dung và độ dài","phamVi":"2","mucs":[{"d":0.25,"m":"Đúng chủ đề, đủ các ý gợi ý trên thẻ; phần trình bày từ 1 phút 30 giây trở lên."},{"d":0.2,"m":"Đúng chủ đề, thiếu 1 ý gợi ý hoặc trình bày từ 1 phút 10 đến dưới 1 phút 30."},{"d":0.1,"m":"Thiếu nhiều ý hoặc trình bày từ 45 giây đến dưới 1 phút 10."},{"d":0,"m":"Lạc đề hoặc trình bày dưới 45 giây."}]},{"y":4,"ten":"Bố cục và liên kết","phamVi":"2","mucs":[{"d":0.25,"m":"Bố cục mở – thân – kết rõ; từ nối đa dạng, có từ nối nâng cao (However, As a result, On the other hand…)."},{"d":0.2,"m":"Có bố cục; từ nối chủ yếu đơn giản (First, And, Because…)."},{"d":0.1,"m":"Bố cục chưa rõ, rất ít từ nối."},{"d":0,"m":"Các câu rời rạc, không có mạch."}]},{"y":5,"ten":"Từ vựng và ngữ pháp","phamVi":"2","mucs":[{"d":0.25,"m":"Dùng ít nhất 8 từ/cụm từ của Unit; có ít nhất 2 câu phức (mệnh đề quan hệ, điều kiện, bị động…); rất ít lỗi."},{"d":0.2,"m":"Dùng 5–7 từ của Unit; có 1 câu phức hoặc lỗi nhỏ không ảnh hưởng nghĩa."},{"d":0.1,"m":"Từ vựng đơn giản, chủ yếu câu đơn; lỗi ngữ pháp thường xuyên nhưng vẫn hiểu được."},{"d":0,"m":"Từ vựng quá ít hoặc lỗi làm sai nghĩa."}]},{"y":6,"ten":"Phát âm","phamVi":"12","mucs":[{"d":0.25,"m":"Rõ, dễ hiểu; giữ âm cuối (-s, -ed, -t…); đúng trọng âm phần lớn từ; ngữ điệu tự nhiên."},{"d":0.2,"m":"Dễ hiểu; đôi lúc mất âm cuối hoặc sai trọng âm vài từ."},{"d":0.1,"m":"Thường mất âm cuối, sai trọng âm nhiều; người nghe phải cố mới hiểu."},{"d":0,"m":"Phần lớn khó hiểu."}]},{"y":7,"ten":"Nêu quan điểm (thảo luận)","phamVi":"2","mucs":[{"d":0.25,"m":"Hiểu câu hỏi thảo luận, nêu quan điểm rõ ràng ngay từ đầu."},{"d":0.2,"m":"Nêu được quan điểm nhưng chưa thật rõ hoặc chậm."},{"d":0.1,"m":"Quan điểm mơ hồ, hoặc cần gợi ý mới nói được."},{"d":0,"m":"Không phản hồi được câu hỏi."}]},{"y":8,"ten":"Lập luận và tương tác","phamVi":"2","mucs":[{"d":0.25,"m":"Lí giải thuyết phục với ít nhất 2 lý do kèm ví dụ; có thể nêu cả mặt ngược lại."},{"d":0.2,"m":"2 lý do nhưng ví dụ chung chung, hoặc 1 lý do có ví dụ tốt."},{"d":0.1,"m":"Lí giải sơ sài, không có ví dụ."},{"d":0,"m":"Không lí giải được."}]}]}];
+async function mockApi(req) {
+  await sleep(req.action === 'gradeBai' ? 1600 : req.action === 'parseExam' ? 1200 : 250);
+  try { return { ok: true, data: MOCK[req.action](req) }; } catch (e) { return { ok: false, error: e.message }; }
+}
+const DB = (() => {
+  const hs = [];
+  const add = (lop, list) => list.forEach((n, i) => hs.push({ id: 'HS' + lop + (i + 1), lop: lop, stt: String(i + 1), hoTen: n,
+    username: (lop + '_' + String(i + 1).padStart(2, '0')).toLowerCase(), pass: '123456', mkBanDau: '123456', email: '', doiMK: false }));
+  add('11A7', ['Nguyễn Hoàng An', 'Trần Thị Bích', 'Lê Minh Châu', 'Phạm Quốc Duy', 'Võ Ngọc Hân', 'Đặng Gia Huy', 'Huỳnh Kim Ngân', 'Bùi Thanh Phong']);
+  add('11A8', ['Châu Mỹ Linh', 'Nguyễn Tấn Lộc', 'Trương Bảo Ngọc', 'Lâm Văn Sang']);
+  add('12A4', ['Phan Thị Diễm', 'Ngô Minh Khang', 'Tô Hồng Nhung']);
+  hs.find(h => h.username === '11a7_05').mkBanDau = '';
+  const cards = [
+    { so: 1, chuDe: 'A healthy lifestyle for teenagers', goiY: ['What a healthy lifestyle includes', 'What you do to stay healthy', 'Why it is important for teenagers'], tuVung: ['balanced diet', 'work out', 'life expectancy', 'boost the immune system', 'fitness', 'nutrition'], thaoLuan: ['Do you think teenagers today live healthier lives than their grandparents? Why (not)?'] },
+    { so: 2, chuDe: 'The generation gap in your family', goiY: ['Differences between you and your parents/grandparents', 'Causes of the conflicts', 'How to bridge the gap'], tuVung: ['generation gap', 'conflict', 'extended family', 'nuclear family', 'viewpoint', 'respect'], thaoLuan: ['Should children always follow their parents\' advice? Why (not)?'] },
+    { so: 3, chuDe: 'Your city in the future', goiY: ['What it will look like', 'Transport and technology', 'Problems it may face'], tuVung: ['smart city', 'urban', 'infrastructure', 'eco-friendly', 'public transport', 'liveable'], thaoLuan: ['Would you prefer to live in a big city or the countryside in the future? Why?'] },
+    { so: 4, chuDe: 'Global warming and what students can do', goiY: ['Causes of global warming', 'Its effects on Viet Nam', 'Actions students can take'], tuVung: ['greenhouse gas', 'carbon footprint', 'fossil fuels', 'renewable energy', 'deforestation', 'sea level'], thaoLuan: ['Will robots and AI help us solve climate change? Why (not)?'] }
+  ];
+  const ex1 = { id: 'DE1', ten: 'Speaking Cuối kì I – Khối 11', khoi: '11', unit: 'Unit 1–5', rubricId: '', lops: '', trangThai: 'mo', maxGiay1: 180, maxGiay2: 240,
+    social: { questions: ['Can you introduce yourself?', 'What do you usually do in your free time?', 'Who do you get along with best in your family? Why?', 'What do you do to keep fit?'], huongCham: 'Câu 3 cần nêu lý do. Không trừ điểm nếu HS trả lời ngắn ở câu 1.' },
+    topic: { cards: cards, huongCham: 'Thẻ 4: phải nêu ít nhất 2 hành động cụ thể của học sinh.' } };
+  const ex0 = { id: 'DE0', ten: 'Speaking Giữa kì I – Khối 11', khoi: '11', unit: 'Unit 1–3', rubricId: '', lops: '11A7', trangThai: 'dong', maxGiay1: 180, maxGiay2: 240,
+    social: { questions: ['What is your favourite subject? Why?', 'How do you usually get to school?'], huongCham: '' },
+    topic: { cards: cards.slice(0, 3), huongCham: '' } };
+  return { hs: hs, exams: [ex0, ex1], rubrics: copy(DEMO_RUBRICS), bai: [], files: {}, tokens: {},
+    settings: { title: 'Speaking AI – THPT Ba Chúc (bản xem thử)', googleClientId: '', allowSelfRegister: true, autoGrade: true, delaySec: 3, model: 'gemini-flash-latest', lopDangKy: '', hasKey: true } };
+})();
+function mkTone(sec, f) {
+  const rate = 16000, n = rate * sec, s = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const t = i / rate; s[i] = 0.25 * Math.sin(2 * Math.PI * (f + 40 * Math.sin(t * 3)) * t) * (0.5 + 0.5 * Math.sin(t * 6)); }
+  const buf = new Uint8Array(encodeWav(s, rate, 1)); let bin = '';
+  for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
+  return btoa(bin);
+}
+const mid = p => p + Math.random().toString(36).slice(2, 8).toUpperCase();
+const mnow = () => new Date().toLocaleString('sv-SE').slice(0, 19);
+const mrub = e => DB.rubrics.find(r => r.id === e.rubricId) || DB.rubrics.find(r => r.id === 'RB' + e.khoi) || DB.rubrics[0];
+const mex = id => { const e = DB.exams.find(x => x.id === id); if (!e) throw new Error('Không tìm thấy đề.'); return e; };
+const mbai = id => { const b = DB.bai.find(x => x.id === id); if (!b) throw new Error('Không tìm thấy bài nộp.'); return b; };
+const mtok = (d) => { const t = mid('TK'); DB.tokens[t] = d; return t; };
+const mauth = (t, role) => { const d = DB.tokens[t]; if (!d) throw new Error('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại.'); if (role && d.role !== role) throw new Error('Không có quyền.'); return d; };
+const mpub = h => ({ id: h.id, lop: h.lop, stt: h.stt, hoTen: h.hoTen, username: h.username, email: h.email, coMatKhau: !!h.pass, doiMK: h.doiMK });
+const mfinals = b => b.trangThai === 'gv_duyet' && b.gv ? b.gv.scores : b.ai ? b.ai.cacY.map(x => x.diem) : null;
+const mfinal = b => b.trangThai === 'gv_duyet' && b.diemGV != null ? b.diemGV : (b.ai && (b.trangThai === 'ai_cham' || b.trangThai === 'gv_duyet') ? b.diemAI : null);
+const mlite = b => ({ id: b.id, deId: b.deId, hsId: b.hsId, lop: b.lop, stt: b.stt, hoTen: b.hoTen, the: b.the, dur1: b.dur1, dur2: b.dur2, coFile1: !!b.file1, coFile2: !!b.file2,
+  trangThai: b.trangThai, nguon: b.nguon, ngayNop: b.ngayNop, diemAI: b.diemAI, diemGV: b.diemGV, diem: mfinal(b), congBo: b.congBo, loi: b.loi, scores: mfinals(b),
+  co: b.ai ? b.ai.co : [], nhanXet: (b.gv && b.gv.nhanXet) || (b.ai && b.ai.nhanXet) || '', diemManh: b.ai ? b.ai.diemManh : '', canCaiThien: b.ai ? b.ai.canCaiThien : '' });
+const mcard = (e, so) => e.topic.cards.find(c => String(c.so) === String(so)) || null;
+const bySttM = (a, b) => a.lop.localeCompare(b.lop, 'vi', { numeric: true }) || (+a.stt || 999) - (+b.stt || 999);
+function mGrade(b) {
+  const e = mex(b.deId), rb = mrub(e);
+  let the = b.the || String(1 + Math.floor(Math.random() * e.topic.cards.length));
+  const card = mcard(e, the);
+  const skill = 0.35 + Math.random() * 0.6;
+  const cacY = rb.cacY.map(c => {
+    const ds = c.mucs.map(m => m.d).sort((a, b) => b - a);
+    const k = Math.min(ds.length - 1, Math.max(0, Math.round((1 - skill) * (ds.length - 1) + (Math.random() - 0.5) * 1.2)));
+    const pv = Math.random() < 0.12;
+    const m = c.mucs.find(x => x.d === ds[k]);
+    return { y: c.y, diem: ds[k], lyDo: 'Đối chiếu mô tả mức ' + num(ds[k]) + ': ' + m.m.charAt(0).toLowerCase() + m.m.slice(1), phanVan: pv };
+  });
+  const co = [];
+  if (Math.random() < 0.15) co.push('Nghi đọc thuộc');
+  if (cacY.some(x => x.phanVan)) co.push('Cần GV kiểm tra');
+  b.ai = {
+    chepLoi: {
+      file1: 'HS: Question 1. My name is ' + b.hoTen + '. I am sixteen years old and I study in class ' + b.lop + ' at Ba Chuc High School.\nHS: Question 2. In my free time I usually play badminton with my friend and... uh... I watch film on TV.\nHS: Question 3. I get along with my mother best because she always listen to me and give me advice.\nHS: Question 4. To keep fit, I do exercise every morning and eat many vegetable.',
+      file2: 'HS: Today I want to talk about ' + (card ? card.chuDe.toLowerCase() : 'my topic') + '. First, ... [...] ... Second, I think it is very important because ... Finally, students like us can ... That is all. Thank you for listening.\nHS: (thảo luận) In my opinion, yes, because ... For example, ...'
+    },
+    theNhanDien: b.the ? null : +the, thoiLuongTrinhBay: Math.round(b.dur2 * 0.75), cacY: cacY,
+    tong: Math.round(cacY.reduce((a, x) => a + x.diem, 0) * 100) / 100,
+    loiNoiBat: [
+      { loai: 'Ngữ pháp', hocSinhNoi: 'she always listen to me', sua: 'she always listens to me', giaiThich: 'Chủ ngữ ngôi thứ ba số ít, động từ thêm -s.' },
+      { loai: 'Phát âm', hocSinhNoi: 'vegetable (thiếu âm cuối /-z/ ở “vegetables”)', sua: 'vegetables /ˈvedʒtəblz/', giaiThich: 'Giữ âm cuối số nhiều.' },
+      { loai: 'Từ vựng', hocSinhNoi: 'watch film on TV', sua: 'watch films / watch movies on TV', giaiThich: '“film” đếm được, cần số nhiều hoặc mạo từ.' }
+    ],
+    co: co, diemManh: 'Em nói tự tin, trả lời đúng trọng tâm các câu hỏi và có bố cục rõ ràng.',
+    canCaiThien: 'Cần giữ âm cuối -s/-ed và mở rộng ý bằng ví dụ cụ thể hơn.',
+    nhanXet: 'Em đã hoàn thành bài nói khá tốt, trả lời đủ các câu hỏi và trình bày đúng chủ đề. Em nên chú ý chia động từ với chủ ngữ số ít và đọc rõ âm cuối. Lần sau em thử dùng thêm từ vựng của Unit và câu phức để bài nói ấn tượng hơn nhé!',
+    model: '(giả lập)', luc: mnow()
+  };
+  if (!b.the && b.ai.theNhanDien) b.the = String(b.ai.theNhanDien);
+  b.diemAI = b.ai.tong; b.trangThai = 'ai_cham'; b.gv = null; b.diemGV = null; b.loi = '';
+}
+(function seed() {
+  if (!DEMO) return;
+  const e1 = DB.exams[1], e0 = DB.exams[0];
+  const t1 = mkTone(6, 220), t2 = mkTone(8, 260);
+  DB.files.F1 = t1; DB.files.F2 = t2;
+  const mk = (e, h, st, pub) => {
+    const b = { id: mid('BN'), deId: e.id, hsId: h.id, lop: h.lop, stt: h.stt, hoTen: h.hoTen, the: String(1 + (+h.stt % e.topic.cards.length)), file1: 'F1', dur1: 95 + (+h.stt * 7) % 50, file2: 'F2', dur2: 120 + (+h.stt * 13) % 70,
+      trangThai: 'cho_cham', nguon: 'hs', ngayNop: '2026-12-0' + (1 + +h.stt % 5) + ' 17:3' + h.stt % 10, ai: null, diemAI: null, gv: null, diemGV: null, congBo: false, loi: '' };
+    DB.bai.push(b);
+    if (st !== 'cho_cham') mGrade(b);
+    if (st === 'gv_duyet') { b.gv = { scores: b.ai.cacY.map(x => x.diem), nhanXet: b.ai.nhanXet, ghiChu: '', luc: mnow() }; b.diemGV = b.diemAI; b.trangThai = 'gv_duyet'; b.congBo = !!pub; }
+    return b;
+  };
+  const c7 = DB.hs.filter(h => h.lop === '11A7');
+  ['gv_duyet', 'gv_duyet', 'ai_cham', 'ai_cham', 'cho_cham'].forEach((st, i) => mk(e1, c7[i === 4 ? 5 : i], st, i === 0));
+  mk(e1, DB.hs.find(h => h.lop === '11A8'), 'cho_cham');
+  c7.slice(0, 6).forEach(h => mk(e0, h, 'gv_duyet', true));
+})();
+const MOCK = {
+  config: () => ({ title: DB.settings.title, googleClientId: '', allowSelfRegister: true, classes: [...new Set(DB.hs.map(h => h.lop))].sort() }),
+  login: r => { const h = DB.hs.find(x => x.username === String(r.username).trim().toLowerCase()); if (!h || h.pass !== r.password) throw new Error('Sai tài khoản hoặc mật khẩu.'); return { token: mtok({ role: 'hs', id: h.id }), user: mpub(h) }; },
+  adminLogin: r => { if (r.password !== (DB.adminPw || 'admin123')) throw new Error('Sai mật khẩu giáo viên.'); return { token: mtok({ role: 'admin' }) }; },
+  hsHome: r => {
+    const h = DB.hs.find(x => x.id === mauth(r.token, 'hs').id);
+    const bais = DB.bai.filter(b => b.hsId === h.id);
+    const ex = DB.exams.filter(e => bais.find(b => b.deId === e.id) || (e.trangThai === 'mo' && h.lop.startsWith(e.khoi) && (!e.lops || e.lops.toUpperCase().includes(h.lop))));
+    return { user: mpub(h), exams: ex.map(e => { const b = bais.find(x => x.deId === e.id); return { id: e.id, ten: e.ten, unit: e.unit, khoi: e.khoi, trangThai: e.trangThai,
+      bai: b ? { id: b.id, trangThai: b.trangThai, congBo: b.congBo, ngayNop: b.ngayNop, diem: b.congBo ? mfinal(b) : null } : null }; }) };
+  },
+  changePassword: r => { const h = DB.hs.find(x => x.id === mauth(r.token, 'hs').id); if (h.pass !== r.oldPass) throw new Error('Mật khẩu cũ không đúng.'); h.pass = r.newPass; h.mkBanDau = ''; h.doiMK = false; return { user: mpub(h) }; },
+  startExam: r => {
+    const h = DB.hs.find(x => x.id === mauth(r.token, 'hs').id), e = mex(r.deId);
+    let b = DB.bai.find(x => x.deId === e.id && x.hsId === h.id);
+    if (!b) { b = { id: mid('BN'), deId: e.id, hsId: h.id, lop: h.lop, stt: h.stt, hoTen: h.hoTen, the: String(1 + Math.floor(Math.random() * e.topic.cards.length)), file1: '', dur1: 0, file2: '', dur2: 0, trangThai: 'dang_lam', nguon: 'hs', ngayNop: '', ai: null, diemAI: null, gv: null, diemGV: null, congBo: false, loi: '' }; DB.bai.push(b); }
+    const c = mcard(e, b.the);
+    return { bai: mlite(b), exam: { id: e.id, ten: e.ten, unit: e.unit, khoi: e.khoi, maxGiay1: e.maxGiay1, maxGiay2: e.maxGiay2, social: { questions: e.social.questions }, card: c ? { so: c.so, chuDe: c.chuDe, goiY: c.goiY, thaoLuan: c.thaoLuan } : null } };
+  },
+  uploadAudio: r => { mauth(r.token); const b = mbai(r.baiId), fid = mid('F'); DB.files[fid] = r.b64; b['file' + r.part] = fid; b['dur' + r.part] = Math.round(r.duration); return { fileId: fid }; },
+  submitBai: r => { const who = mauth(r.token); const b = mbai(r.baiId); if (!b.file1 || !b.file2) throw new Error('Cần đủ 2 file ghi âm.'); b.trangThai = 'cho_cham'; b.ngayNop = b.ngayNop || mnow(); let g = false; if (who.role === 'hs' && DB.settings.autoGrade) { mGrade(b); g = true; } return { trangThai: b.trangThai, graded: g }; },
+  myResult: r => {
+    const b = mbai(r.baiId); if (!b.congBo) throw new Error('Thầy cô chưa công bố kết quả.');
+    const e = mex(b.deId), rb = mrub(e), sc = mfinals(b) || [];
+    return { ten: e.ten, unit: e.unit, the: b.the, card: mcard(e, b.the), tong: mfinal(b), cacY: rb.cacY.map((c, i) => ({ y: c.y, ten: c.ten, toiDa: maxOf(c), diem: sc[i], lyDo: b.ai ? b.ai.cacY[i].lyDo : '' })),
+      nhanXet: (b.gv && b.gv.nhanXet) || b.ai.nhanXet, diemManh: b.ai.diemManh, canCaiThien: b.ai.canCaiThien, loiNoiBat: b.ai.loiNoiBat, chepLoi: b.ai.chepLoi };
+  },
+  adminData: r => { mauth(r.token, 'admin'); const lc = {}; DB.hs.forEach(h => lc[h.lop] = (lc[h.lop] || 0) + 1);
+    return { exams: copy(DB.exams), rubrics: copy(DB.rubrics), classes: Object.keys(lc).sort(), lopCount: lc, settings: copy(DB.settings) }; },
+  saveExam: r => { mauth(r.token, 'admin'); const e = copy(r.exam); e.id = e.id || mid('DE'); e.topic.cards = e.topic.cards.filter(c => c.chuDe).map((c, i) => Object.assign(c, { so: i + 1 })); e.lops = String(e.lops || '').toUpperCase();
+    const i = DB.exams.findIndex(x => x.id === e.id); if (i >= 0) DB.exams[i] = e; else DB.exams.push(e); return copy(e); },
+  deleteExam: r => { if (DB.bai.find(b => b.deId === r.id)) throw new Error('Đề đã có bài nộp, chỉ có thể Đóng đề, không xoá được.'); DB.exams = DB.exams.filter(x => x.id !== r.id); return true; },
+  parseExam: r => {
+    const L = lines(r.text), qs = L.filter(l => /\?\s*$/.test(l)).map(l => l.replace(/^[\d.\-)•\s]+/, ''));
+    return { ten: '', unit: '', social: { questions: qs.slice(0, 4), huongCham: '' },
+      topic: { cards: [{ chuDe: (L.find(l => /topic|talk about|describe/i.test(l)) || 'Topic from pasted text').replace(/^.*?:\s*/, ''), goiY: L.filter(l => /^[-•]/.test(l)).map(l => l.replace(/^[-•]\s*/, '')).slice(0, 4), tuVung: ['(bản xem thử: AI thật sẽ đề xuất từ vựng)'], thaoLuan: qs.slice(4, 6) }], huongCham: '' } };
+  },
+  saveRubric: r => { const rb = copy(r.rubric); rb.id = rb.id || mid('RB'); rb.cacY = rb.cacY.map((c, i) => Object.assign(c, { y: i + 1, mucs: c.mucs.sort((a, b) => b.d - a.d) })); const i = DB.rubrics.findIndex(x => x.id === rb.id); if (i >= 0) DB.rubrics[i] = rb; else DB.rubrics.push(rb); return copy(rb); },
+  deleteRubric: r => { if (r.id === 'RB11' || r.id === 'RB12') throw new Error('Không xoá rubric chuẩn.'); DB.rubrics = DB.rubrics.filter(x => x.id !== r.id); return true; },
+  listStudents: r => DB.hs.filter(h => !r.lop || h.lop === r.lop).map(h => Object.assign(mpub(h), { mkBanDau: h.mkBanDau })).sort(bySttM),
+  importStudents: r => r.rows.map(row => {
+    const lop = row.lop.toUpperCase(); let h = DB.hs.find(x => x.lop === lop && x.stt === String(row.stt));
+    if (h) { h.hoTen = row.hoTen; return Object.assign(mpub(h), { moi: false }); }
+    const pw = String(100000 + Math.floor(Math.random() * 900000));
+    h = { id: mid('HS'), lop: lop, stt: String(row.stt), hoTen: row.hoTen, username: (lop + '_' + String(row.stt).padStart(2, '0')).toLowerCase(), pass: pw, mkBanDau: pw, email: '', doiMK: true };
+    DB.hs.push(h); return Object.assign(mpub(h), { mkBanDau: pw, moi: true });
+  }),
+  updateStudent: r => { const h = DB.hs.find(x => x.id === r.hs.id); Object.assign(h, { lop: r.hs.lop.toUpperCase(), stt: r.hs.stt, hoTen: r.hs.hoTen, email: r.hs.email }); return mpub(h); },
+  resetPassword: r => { const h = DB.hs.find(x => x.id === r.id); h.pass = h.mkBanDau = String(100000 + Math.floor(Math.random() * 900000)); h.doiMK = true; return { username: h.username, mkBanDau: h.mkBanDau }; },
+  deleteStudent: r => { if (DB.bai.find(b => b.hsId === r.id)) throw new Error('Học sinh đã có bài nộp, không xoá được.'); DB.hs = DB.hs.filter(h => h.id !== r.id); return true; },
+  listBai: r => { mauth(r.token, 'admin'); const e = mex(r.deId);
+    const lops = String(e.lops || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean);
+    return { bais: DB.bai.filter(b => b.deId === e.id && (!r.lop || b.lop === r.lop)).map(mlite).sort(bySttM),
+      students: DB.hs.filter(h => r.lop ? h.lop === r.lop : (lops.length ? lops.includes(h.lop) : h.lop.startsWith(e.khoi))).map(mpub).sort(bySttM), rubric: copy(mrub(e)) }; },
+  getBai: r => { const b = mbai(r.id), e = mex(b.deId); return Object.assign(mlite(b), { file1: b.file1, file2: b.file2, ai: copy(b.ai), gv: copy(b.gv), card: mcard(e, b.the), rubric: copy(mrub(e)) }); },
+  getAudio: r => ({ b64: DB.files[r.fileId], mime: 'audio/wav' }),
+  createBaiGV: r => { const e = mex(r.deId), h = DB.hs.find(x => x.id === r.hsId); let b = DB.bai.find(x => x.deId === e.id && x.hsId === h.id);
+    if (!b) { b = { id: mid('BN'), deId: e.id, hsId: h.id, lop: h.lop, stt: h.stt, hoTen: h.hoTen, the: r.the || '', file1: '', dur1: 0, file2: '', dur2: 0, trangThai: 'dang_lam', nguon: 'gv', ngayNop: '', ai: null, diemAI: null, gv: null, diemGV: null, congBo: false, loi: '' }; DB.bai.push(b); }
+    else { b.the = r.the || b.the; b.nguon = 'gv'; } return mlite(b); },
+  gradeBai: r => { const b = mbai(r.id); mGrade(b); return mlite(b); },
+  saveReview: r => { const b = mbai(r.id), rb = mrub(mex(b.deId)); if (r.scores.length < rb.cacY.length || r.scores.some(x => x == null)) throw new Error('Cần chọn đủ mức điểm.');
+    b.gv = { scores: r.scores, nhanXet: r.nhanXet, ghiChu: r.ghiChu, luc: mnow() }; b.diemGV = Math.round(r.scores.reduce((a, x) => a + x, 0) * 100) / 100; b.trangThai = 'gv_duyet'; b.congBo = !!r.congBo; return mlite(b); },
+  setPublish: r => { let n = 0; DB.bai.forEach(b => { if (r.ids.includes(b.id) && (!r.value || mfinal(b) != null)) { b.congBo = !!r.value; n++; } }); return { count: n }; },
+  resetBai: r => { DB.bai = DB.bai.filter(b => b.id !== r.id); return true; },
+  saveSettings: r => { const s = r.settings; ['title', 'googleClientId', 'model', 'lopDangKy'].forEach(k => { if (s[k] !== undefined) DB.settings[k] = s[k]; });
+    ['allowSelfRegister', 'autoGrade'].forEach(k => { if (s[k] !== undefined) DB.settings[k] = !!s[k]; }); if (s.delaySec !== undefined) DB.settings.delaySec = +s.delaySec || 0;
+    if (s.apiKey) DB.settings.hasKey = true; if (s.newPassword) DB.adminPw = s.newPassword; DB.settings.googleClientId = ''; return copy(DB.settings); },
+  listModels: () => ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-pro-latest']
+};
+boot();
+</script>
+</body>
+</html>
