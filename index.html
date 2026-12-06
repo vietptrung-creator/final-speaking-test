@@ -146,6 +146,7 @@ input[hidden]{display:none!important}
 </style>
 </head>
 <body>
+<script src="config.js"></script>
 <header>
   <div class="hrow">
     <div class="brand"><div class="logo">🎙️</div><div><b id="appTitle">Speaking AI</b><small id="who"></small></div></div>
@@ -160,12 +161,9 @@ input[hidden]{display:none!important}
 <div id="printArea"></div>
 
 <script>
-/* ============================================================
-   CẤU HÌNH: dán link Web App của Apps Script vào API_URL.
-   Để trống = chạy BẢN XEM THỬ (dữ liệu mẫu, AI chấm giả lập).
-   ============================================================ */
-const API_URL = '';
-const DEMO = !API_URL;
+/* Link máy chủ (Web App Apps Script) đặt trong file config.js:  window.SPEAKING_API_URL = '.../exec'; */
+const API_URL = String(window.SPEAKING_API_URL || '').trim();
+const DEMO = !!window.SPEAKING_DEMO;
 
 /* ---------------- tiện ích ---------------- */
 const S = { token: null, role: null, user: null, cfg: null, ad: null, ch: null, audio: {} };
@@ -361,7 +359,9 @@ function renderLogin(tab) {
     <div class="seg"><button class="${tab === 'hs' ? 'on' : ''}" onclick="renderLogin('hs')">Học sinh</button>
       <button class="${tab === 'gv' ? 'on' : ''}" onclick="renderLogin('gv')">Giáo viên</button></div>
     ${tab === 'hs' ? `
-      <label>Tài khoản<input id="lgUser" autocomplete="username" placeholder="vd: 11a7_05" autocapitalize="off"></label>
+      <label>Lớp<select id="lgLop" onchange="lgLoadNames()"><option value="">– Chọn lớp –</option>
+        ${(S.cfg.loginClasses || S.cfg.classes || []).map(l => `<option>${esc(l)}</option>`).join('')}</select></label>
+      <label>Họ và tên<select id="lgHs" disabled><option value="">– Chọn lớp trước –</option></select></label>
       <label>Mật khẩu<input id="lgPass" type="password" autocomplete="current-password"></label>
       <button class="btn primary full" onclick="doLogin()">Đăng nhập</button>
       ${g ? `<div class="divider">hoặc</div><div id="gbtn" class="gbtn"></div>
@@ -369,10 +369,27 @@ function renderLogin(tab) {
     : `<label>Mật khẩu giáo viên<input id="lgAdmin" type="password" autocomplete="current-password"></label>
       <button class="btn primary full" onclick="doAdminLogin()">Vào trang quản trị</button>`}
     ${DEMO ? `<div class="demo">🧪 <b>Bản xem thử</b> (dữ liệu mẫu, AI chấm giả lập).<br>
-      Học sinh: <b>11a7_05</b> / <b>123456</b> · Giáo viên: <b>admin123</b></div>` : ''}
+      Học sinh: lớp <b>11A7</b> · <b>Võ Ngọc Hân</b> · mật khẩu <b>123456</b><br>Giáo viên: <b>admin123</b></div>` : ''}
   </div></div>`;
   app.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') tab === 'hs' ? doLogin() : doAdminLogin(); }));
-  if (tab === 'hs' && g) initGoogle();
+  if (tab === 'hs') {
+    const last = store.get('lop');
+    if (last && (S.cfg.loginClasses || S.cfg.classes || []).indexOf(last) >= 0) { $('#lgLop').value = last; lgLoadNames(); }
+    if (g) initGoogle();
+  }
+}
+
+async function lgLoadNames() {
+  const lop = $('#lgLop').value, el = $('#lgHs');
+  if (!lop) { el.innerHTML = '<option value="">– Chọn lớp trước –</option>'; el.disabled = true; return; }
+  el.innerHTML = '<option value="">Đang tải danh sách…</option>'; el.disabled = true;
+  try {
+    const list = await api('classStudents', { lop: lop });
+    store.set('lop', lop);
+    el.innerHTML = list.length ? '<option value="">– Chọn tên của em –</option>' + list.map(h => `<option value="${esc(h.id)}">${esc(h.stt)}. ${esc(h.hoTen)}</option>`).join('')
+      : '<option value="">Lớp chưa có danh sách học sinh</option>';
+    el.disabled = !list.length;
+  } catch (e) { el.innerHTML = '<option value="">Không tải được danh sách</option>'; toast(e.message, 'err'); }
 }
 
 function initGoogle() {
@@ -399,11 +416,12 @@ async function onGoogleCred(resp) {
 }
 
 async function doLogin() {
-  const u = $('#lgUser').value.trim(), p = $('#lgPass').value;
-  if (!u || !p) return toast('Em nhập tài khoản và mật khẩu nhé.', 'warn');
+  const hsId = $('#lgHs').value, p = $('#lgPass').value;
+  if (!hsId) return toast('Em chọn lớp và tên của mình nhé.', 'warn');
+  if (!p) return toast('Em nhập mật khẩu nhé.', 'warn');
   try {
     busy('Đang đăng nhập…');
-    const d = await api('login', { username: u, password: p });
+    const d = await api('login', { hsId: hsId, password: p });
     done(); setSession(d.token, 'hs'); S.user = d.user;
     if (d.user.doiMK) return renderChangePass(true);
     renderHsHome();
@@ -1265,8 +1283,8 @@ function printSlips() {
   if (!list.length) return toast('Không có tài khoản nào còn mật khẩu ban đầu để in.', 'warn');
   $('#printArea').innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${list.map(h => `<div class="slip">
     <b>${esc(S.cfg.title)}</b><div>Họ tên: <b>${esc(h.hoTen)}</b> · Lớp ${esc(h.lop)}</div>
-    <div>Tài khoản: <b>${esc(h.username)}</b> · Mật khẩu: <b>${esc(h.mkBanDau)}</b></div>
-    <div style="font-size:11px">Vào: ${esc(siteUrl())} · Đổi mật khẩu ở lần đầu đăng nhập.</div></div>`).join('')}</div>`;
+    <div>Mật khẩu: <b>${esc(h.mkBanDau)}</b> <span style="font-size:11px">(tài khoản: ${esc(h.username)})</span></div>
+    <div style="font-size:11px">Vào ${esc(siteUrl())} → chọn lớp, chọn tên, nhập mật khẩu. Đổi mật khẩu ở lần đầu đăng nhập.</div></div>`).join('')}</div>`;
   setTimeout(() => window.print(), 300);
 }
 function exportAcc() {
@@ -1292,7 +1310,8 @@ function viewCaiDat() {
     <h3>👤 Đăng nhập Google cho học sinh</h3>
     <label>Google OAuth Client ID<input id="stCid" value="${esc(s.googleClientId)}" placeholder="xxxx.apps.googleusercontent.com · để trống = tắt"></label>
     <label class="check"><input type="checkbox" id="stReg" ${s.allowSelfRegister ? 'checked' : ''}> Cho học sinh tự tạo tài khoản bằng Google</label>
-    <label>Danh sách lớp cho học sinh tự đăng ký (cách nhau dấu phẩy)<input id="stLops" value="${esc(s.lopDangKy)}" placeholder="vd: 11A7, 12A4, 12A6, 12A8"></label>
+    <h3>🏫 Lớp</h3>
+    <label>Các lớp hiện ở ô đăng nhập (cách nhau dấu phẩy)<input id="stLops" value="${esc(s.lopDangKy)}" placeholder="vd: 11A7, 12A4, 12A6, 12A8"></label>
     <h3>🔐 Mật khẩu giáo viên</h3>
     <label>Mật khẩu mới (để trống nếu không đổi)<input id="stPw" type="password" autocomplete="new-password"></label>
     <h3>🔗 Link cho học sinh</h3>
@@ -1325,6 +1344,12 @@ async function saveSettings() {
 
 /* ---------------- khởi động ---------------- */
 async function boot() {
+  if (!API_URL && !DEMO) {
+    app.innerHTML = `<div class="card narrow"><h2>Web chưa kết nối máy chủ</h2>
+      <p>Giáo viên mở file <code>config.js</code> trong repo, dán link Web App của Apps Script (kết thúc bằng <code>/exec</code>) vào giữa hai dấu nháy rồi lưu.</p>
+      <p class="hint">Muốn xem trước giao diện: mở <a class="link" href="demo.html">bản xem thử</a>.</p></div>`;
+    return;
+  }
   try { S.cfg = await api('config'); }
   catch (e) {
     app.innerHTML = `<div class="card narrow"><h2>Không kết nối được máy chủ</h2><p>${esc(e.message)}</p>
@@ -1345,183 +1370,7 @@ async function boot() {
 window.addEventListener('beforeunload', e => { if (MR || (S.ex && (REC.ex1 || REC.ex2))) { e.preventDefault(); e.returnValue = ''; } });
 </script>
 
-<script>
-/* ======================================================================
-   BẢN XEM THỬ (chỉ chạy khi API_URL để trống): máy chủ giả lập trong trình duyệt.
-   ====================================================================== */
-const DEMO_RUBRICS = [{"id":"RB11","ten":"Rubric chuẩn lớp 11","khoi":11,"cacY":[{"y":1,"ten":"Trả lời câu hỏi","phamVi":"1","mucs":[{"d":0.25,"m":"Trả lời đúng tất cả câu hỏi, mỗi câu có mở rộng ít nhất 2 câu (lý do/chi tiết)."},{"d":0.2,"m":"Trả lời đúng hầu hết câu hỏi, có mở rộng nhưng chưa đều."},{"d":0.1,"m":"Trả lời cụt (1 câu, chỉ Yes/No) hoặc lạc ý một số câu."},{"d":0,"m":"Không trả lời được, lạc đề hoàn toàn hoặc nói tiếng Việt."}]},{"y":2,"ten":"Độ trôi chảy","phamVi":"1","mucs":[{"d":0.25,"m":"Nói liền mạch, phản hồi nhanh, hầu như không ngập ngừng."},{"d":0.2,"m":"Đôi lúc ngập ngừng hoặc tự sửa nhưng không ảnh hưởng mạch nói."},{"d":0.1,"m":"Ngập ngừng nhiều, có quãng im lặng dài (trên 3 giây)."},{"d":0,"m":"Rời rạc từng từ, không thành câu."}]},{"y":3,"ten":"Nội dung và độ dài","phamVi":"2","mucs":[{"d":0.25,"m":"Đúng chủ đề, đủ các ý gợi ý trên thẻ; phần trình bày từ 1 phút trở lên."},{"d":0.2,"m":"Đúng chủ đề, thiếu 1 ý gợi ý hoặc trình bày từ 45 giây đến dưới 1 phút."},{"d":0.1,"m":"Thiếu nhiều ý hoặc trình bày từ 30 đến dưới 45 giây."},{"d":0,"m":"Lạc đề hoặc trình bày dưới 30 giây."}]},{"y":4,"ten":"Bố cục và liên kết","phamVi":"2","mucs":[{"d":0.25,"m":"Có mở bài – thân bài – kết bài rõ; dùng từ nối phù hợp (First, Also, Because, Finally…)."},{"d":0.2,"m":"Có bố cục; từ nối đơn giản hoặc lặp lại."},{"d":0.1,"m":"Bố cục chưa rõ, rất ít từ nối."},{"d":0,"m":"Các câu rời rạc, không có mạch."}]},{"y":5,"ten":"Từ vựng và ngữ pháp","phamVi":"2","mucs":[{"d":0.25,"m":"Dùng ít nhất 5 từ/cụm từ của Unit đúng ngữ cảnh; câu đúng thì, rất ít lỗi."},{"d":0.2,"m":"Dùng 3–4 từ của Unit; có lỗi nhỏ không ảnh hưởng nghĩa."},{"d":0.1,"m":"Từ vựng đơn giản, lặp; lỗi ngữ pháp thường xuyên nhưng vẫn hiểu được."},{"d":0,"m":"Từ vựng quá ít hoặc lỗi làm sai nghĩa."}]},{"y":6,"ten":"Phát âm","phamVi":"12","mucs":[{"d":0.25,"m":"Rõ, dễ hiểu; giữ âm cuối (-s, -ed, -t…); đúng trọng âm phần lớn từ; ngữ điệu tự nhiên."},{"d":0.2,"m":"Dễ hiểu; đôi lúc mất âm cuối hoặc sai trọng âm vài từ."},{"d":0.1,"m":"Thường mất âm cuối, sai trọng âm nhiều; người nghe phải cố mới hiểu."},{"d":0,"m":"Phần lớn khó hiểu."}]},{"y":7,"ten":"Nêu quan điểm (thảo luận)","phamVi":"2","mucs":[{"d":0.25,"m":"Hiểu câu hỏi thảo luận, nêu quan điểm rõ ràng ngay từ đầu."},{"d":0.2,"m":"Nêu được quan điểm nhưng chưa thật rõ hoặc chậm."},{"d":0.1,"m":"Quan điểm mơ hồ, hoặc cần gợi ý mới nói được."},{"d":0,"m":"Không phản hồi được câu hỏi."}]},{"y":8,"ten":"Lập luận và tương tác","phamVi":"2","mucs":[{"d":0.25,"m":"Lí giải thuyết phục với ít nhất 1 lý do và 1 ví dụ cụ thể."},{"d":0.2,"m":"Có lý do nhưng ví dụ chung chung."},{"d":0.1,"m":"Lí giải sơ sài, không có ví dụ."},{"d":0,"m":"Không lí giải được."}]}]},{"id":"RB12","ten":"Rubric chuẩn lớp 12","khoi":12,"cacY":[{"y":1,"ten":"Trả lời câu hỏi","phamVi":"1","mucs":[{"d":0.25,"m":"Trả lời đúng tất cả câu hỏi, mỗi câu mở rộng 2–3 câu, có lý do hoặc ví dụ."},{"d":0.2,"m":"Trả lời đúng, có mở rộng nhưng thiếu lý do/ví dụ ở một số câu."},{"d":0.1,"m":"Trả lời cụt (1 câu, chỉ Yes/No) hoặc lạc ý một số câu."},{"d":0,"m":"Không trả lời được, lạc đề hoàn toàn hoặc nói tiếng Việt."}]},{"y":2,"ten":"Độ trôi chảy","phamVi":"1","mucs":[{"d":0.25,"m":"Nói liền mạch, phản hồi nhanh, hầu như không ngập ngừng."},{"d":0.2,"m":"Đôi lúc ngập ngừng hoặc tự sửa nhưng không ảnh hưởng mạch nói."},{"d":0.1,"m":"Ngập ngừng nhiều, có quãng im lặng dài (trên 3 giây)."},{"d":0,"m":"Rời rạc từng từ, không thành câu."}]},{"y":3,"ten":"Nội dung và độ dài","phamVi":"2","mucs":[{"d":0.25,"m":"Đúng chủ đề, đủ các ý gợi ý trên thẻ; phần trình bày từ 1 phút 30 giây trở lên."},{"d":0.2,"m":"Đúng chủ đề, thiếu 1 ý gợi ý hoặc trình bày từ 1 phút 10 đến dưới 1 phút 30."},{"d":0.1,"m":"Thiếu nhiều ý hoặc trình bày từ 45 giây đến dưới 1 phút 10."},{"d":0,"m":"Lạc đề hoặc trình bày dưới 45 giây."}]},{"y":4,"ten":"Bố cục và liên kết","phamVi":"2","mucs":[{"d":0.25,"m":"Bố cục mở – thân – kết rõ; từ nối đa dạng, có từ nối nâng cao (However, As a result, On the other hand…)."},{"d":0.2,"m":"Có bố cục; từ nối chủ yếu đơn giản (First, And, Because…)."},{"d":0.1,"m":"Bố cục chưa rõ, rất ít từ nối."},{"d":0,"m":"Các câu rời rạc, không có mạch."}]},{"y":5,"ten":"Từ vựng và ngữ pháp","phamVi":"2","mucs":[{"d":0.25,"m":"Dùng ít nhất 8 từ/cụm từ của Unit; có ít nhất 2 câu phức (mệnh đề quan hệ, điều kiện, bị động…); rất ít lỗi."},{"d":0.2,"m":"Dùng 5–7 từ của Unit; có 1 câu phức hoặc lỗi nhỏ không ảnh hưởng nghĩa."},{"d":0.1,"m":"Từ vựng đơn giản, chủ yếu câu đơn; lỗi ngữ pháp thường xuyên nhưng vẫn hiểu được."},{"d":0,"m":"Từ vựng quá ít hoặc lỗi làm sai nghĩa."}]},{"y":6,"ten":"Phát âm","phamVi":"12","mucs":[{"d":0.25,"m":"Rõ, dễ hiểu; giữ âm cuối (-s, -ed, -t…); đúng trọng âm phần lớn từ; ngữ điệu tự nhiên."},{"d":0.2,"m":"Dễ hiểu; đôi lúc mất âm cuối hoặc sai trọng âm vài từ."},{"d":0.1,"m":"Thường mất âm cuối, sai trọng âm nhiều; người nghe phải cố mới hiểu."},{"d":0,"m":"Phần lớn khó hiểu."}]},{"y":7,"ten":"Nêu quan điểm (thảo luận)","phamVi":"2","mucs":[{"d":0.25,"m":"Hiểu câu hỏi thảo luận, nêu quan điểm rõ ràng ngay từ đầu."},{"d":0.2,"m":"Nêu được quan điểm nhưng chưa thật rõ hoặc chậm."},{"d":0.1,"m":"Quan điểm mơ hồ, hoặc cần gợi ý mới nói được."},{"d":0,"m":"Không phản hồi được câu hỏi."}]},{"y":8,"ten":"Lập luận và tương tác","phamVi":"2","mucs":[{"d":0.25,"m":"Lí giải thuyết phục với ít nhất 2 lý do kèm ví dụ; có thể nêu cả mặt ngược lại."},{"d":0.2,"m":"2 lý do nhưng ví dụ chung chung, hoặc 1 lý do có ví dụ tốt."},{"d":0.1,"m":"Lí giải sơ sài, không có ví dụ."},{"d":0,"m":"Không lí giải được."}]}]}];
-async function mockApi(req) {
-  await sleep(req.action === 'gradeBai' ? 1600 : req.action === 'parseExam' ? 1200 : 250);
-  try { return { ok: true, data: MOCK[req.action](req) }; } catch (e) { return { ok: false, error: e.message }; }
-}
-const DB = (() => {
-  const hs = [];
-  const add = (lop, list) => list.forEach((n, i) => hs.push({ id: 'HS' + lop + (i + 1), lop: lop, stt: String(i + 1), hoTen: n,
-    username: (lop + '_' + String(i + 1).padStart(2, '0')).toLowerCase(), pass: '123456', mkBanDau: '123456', email: '', doiMK: false }));
-  add('11A7', ['Nguyễn Hoàng An', 'Trần Thị Bích', 'Lê Minh Châu', 'Phạm Quốc Duy', 'Võ Ngọc Hân', 'Đặng Gia Huy', 'Huỳnh Kim Ngân', 'Bùi Thanh Phong']);
-  add('11A8', ['Châu Mỹ Linh', 'Nguyễn Tấn Lộc', 'Trương Bảo Ngọc', 'Lâm Văn Sang']);
-  add('12A4', ['Phan Thị Diễm', 'Ngô Minh Khang', 'Tô Hồng Nhung']);
-  hs.find(h => h.username === '11a7_05').mkBanDau = '';
-  const cards = [
-    { so: 1, chuDe: 'A healthy lifestyle for teenagers', goiY: ['What a healthy lifestyle includes', 'What you do to stay healthy', 'Why it is important for teenagers'], tuVung: ['balanced diet', 'work out', 'life expectancy', 'boost the immune system', 'fitness', 'nutrition'], thaoLuan: ['Do you think teenagers today live healthier lives than their grandparents? Why (not)?'] },
-    { so: 2, chuDe: 'The generation gap in your family', goiY: ['Differences between you and your parents/grandparents', 'Causes of the conflicts', 'How to bridge the gap'], tuVung: ['generation gap', 'conflict', 'extended family', 'nuclear family', 'viewpoint', 'respect'], thaoLuan: ['Should children always follow their parents\' advice? Why (not)?'] },
-    { so: 3, chuDe: 'Your city in the future', goiY: ['What it will look like', 'Transport and technology', 'Problems it may face'], tuVung: ['smart city', 'urban', 'infrastructure', 'eco-friendly', 'public transport', 'liveable'], thaoLuan: ['Would you prefer to live in a big city or the countryside in the future? Why?'] },
-    { so: 4, chuDe: 'Global warming and what students can do', goiY: ['Causes of global warming', 'Its effects on Viet Nam', 'Actions students can take'], tuVung: ['greenhouse gas', 'carbon footprint', 'fossil fuels', 'renewable energy', 'deforestation', 'sea level'], thaoLuan: ['Will robots and AI help us solve climate change? Why (not)?'] }
-  ];
-  const ex1 = { id: 'DE1', ten: 'Speaking Cuối kì I – Khối 11', khoi: '11', unit: 'Unit 1–5', rubricId: '', lops: '', trangThai: 'mo', maxGiay1: 180, maxGiay2: 240,
-    social: { questions: ['Can you introduce yourself?', 'What do you usually do in your free time?', 'Who do you get along with best in your family? Why?', 'What do you do to keep fit?'], huongCham: 'Câu 3 cần nêu lý do. Không trừ điểm nếu HS trả lời ngắn ở câu 1.' },
-    topic: { cards: cards, huongCham: 'Thẻ 4: phải nêu ít nhất 2 hành động cụ thể của học sinh.' } };
-  const ex0 = { id: 'DE0', ten: 'Speaking Giữa kì I – Khối 11', khoi: '11', unit: 'Unit 1–3', rubricId: '', lops: '11A7', trangThai: 'dong', maxGiay1: 180, maxGiay2: 240,
-    social: { questions: ['What is your favourite subject? Why?', 'How do you usually get to school?'], huongCham: '' },
-    topic: { cards: cards.slice(0, 3), huongCham: '' } };
-  return { hs: hs, exams: [ex0, ex1], rubrics: copy(DEMO_RUBRICS), bai: [], files: {}, tokens: {},
-    settings: { title: 'Speaking AI – THPT Ba Chúc (bản xem thử)', googleClientId: '', allowSelfRegister: true, autoGrade: true, delaySec: 3, model: 'gemini-flash-latest', lopDangKy: '', hasKey: true } };
-})();
-function mkTone(sec, f) {
-  const rate = 16000, n = rate * sec, s = new Float32Array(n);
-  for (let i = 0; i < n; i++) { const t = i / rate; s[i] = 0.25 * Math.sin(2 * Math.PI * (f + 40 * Math.sin(t * 3)) * t) * (0.5 + 0.5 * Math.sin(t * 6)); }
-  const buf = new Uint8Array(encodeWav(s, rate, 1)); let bin = '';
-  for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
-  return btoa(bin);
-}
-const mid = p => p + Math.random().toString(36).slice(2, 8).toUpperCase();
-const mnow = () => new Date().toLocaleString('sv-SE').slice(0, 19);
-const mrub = e => DB.rubrics.find(r => r.id === e.rubricId) || DB.rubrics.find(r => r.id === 'RB' + e.khoi) || DB.rubrics[0];
-const mex = id => { const e = DB.exams.find(x => x.id === id); if (!e) throw new Error('Không tìm thấy đề.'); return e; };
-const mbai = id => { const b = DB.bai.find(x => x.id === id); if (!b) throw new Error('Không tìm thấy bài nộp.'); return b; };
-const mtok = (d) => { const t = mid('TK'); DB.tokens[t] = d; return t; };
-const mauth = (t, role) => { const d = DB.tokens[t]; if (!d) throw new Error('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại.'); if (role && d.role !== role) throw new Error('Không có quyền.'); return d; };
-const mpub = h => ({ id: h.id, lop: h.lop, stt: h.stt, hoTen: h.hoTen, username: h.username, email: h.email, coMatKhau: !!h.pass, doiMK: h.doiMK });
-const mfinals = b => b.trangThai === 'gv_duyet' && b.gv ? b.gv.scores : b.ai ? b.ai.cacY.map(x => x.diem) : null;
-const mfinal = b => b.trangThai === 'gv_duyet' && b.diemGV != null ? b.diemGV : (b.ai && (b.trangThai === 'ai_cham' || b.trangThai === 'gv_duyet') ? b.diemAI : null);
-const mlite = b => ({ id: b.id, deId: b.deId, hsId: b.hsId, lop: b.lop, stt: b.stt, hoTen: b.hoTen, the: b.the, dur1: b.dur1, dur2: b.dur2, coFile1: !!b.file1, coFile2: !!b.file2,
-  trangThai: b.trangThai, nguon: b.nguon, ngayNop: b.ngayNop, diemAI: b.diemAI, diemGV: b.diemGV, diem: mfinal(b), congBo: b.congBo, loi: b.loi, scores: mfinals(b),
-  co: b.ai ? b.ai.co : [], nhanXet: (b.gv && b.gv.nhanXet) || (b.ai && b.ai.nhanXet) || '', diemManh: b.ai ? b.ai.diemManh : '', canCaiThien: b.ai ? b.ai.canCaiThien : '' });
-const mcard = (e, so) => e.topic.cards.find(c => String(c.so) === String(so)) || null;
-const bySttM = (a, b) => a.lop.localeCompare(b.lop, 'vi', { numeric: true }) || (+a.stt || 999) - (+b.stt || 999);
-function mGrade(b) {
-  const e = mex(b.deId), rb = mrub(e);
-  let the = b.the || String(1 + Math.floor(Math.random() * e.topic.cards.length));
-  const card = mcard(e, the);
-  const skill = 0.35 + Math.random() * 0.6;
-  const cacY = rb.cacY.map(c => {
-    const ds = c.mucs.map(m => m.d).sort((a, b) => b - a);
-    const k = Math.min(ds.length - 1, Math.max(0, Math.round((1 - skill) * (ds.length - 1) + (Math.random() - 0.5) * 1.2)));
-    const pv = Math.random() < 0.12;
-    const m = c.mucs.find(x => x.d === ds[k]);
-    return { y: c.y, diem: ds[k], lyDo: 'Đối chiếu mô tả mức ' + num(ds[k]) + ': ' + m.m.charAt(0).toLowerCase() + m.m.slice(1), phanVan: pv };
-  });
-  const co = [];
-  if (Math.random() < 0.15) co.push('Nghi đọc thuộc');
-  if (cacY.some(x => x.phanVan)) co.push('Cần GV kiểm tra');
-  b.ai = {
-    chepLoi: {
-      file1: 'HS: Question 1. My name is ' + b.hoTen + '. I am sixteen years old and I study in class ' + b.lop + ' at Ba Chuc High School.\nHS: Question 2. In my free time I usually play badminton with my friend and... uh... I watch film on TV.\nHS: Question 3. I get along with my mother best because she always listen to me and give me advice.\nHS: Question 4. To keep fit, I do exercise every morning and eat many vegetable.',
-      file2: 'HS: Today I want to talk about ' + (card ? card.chuDe.toLowerCase() : 'my topic') + '. First, ... [...] ... Second, I think it is very important because ... Finally, students like us can ... That is all. Thank you for listening.\nHS: (thảo luận) In my opinion, yes, because ... For example, ...'
-    },
-    theNhanDien: b.the ? null : +the, thoiLuongTrinhBay: Math.round(b.dur2 * 0.75), cacY: cacY,
-    tong: Math.round(cacY.reduce((a, x) => a + x.diem, 0) * 100) / 100,
-    loiNoiBat: [
-      { loai: 'Ngữ pháp', hocSinhNoi: 'she always listen to me', sua: 'she always listens to me', giaiThich: 'Chủ ngữ ngôi thứ ba số ít, động từ thêm -s.' },
-      { loai: 'Phát âm', hocSinhNoi: 'vegetable (thiếu âm cuối /-z/ ở “vegetables”)', sua: 'vegetables /ˈvedʒtəblz/', giaiThich: 'Giữ âm cuối số nhiều.' },
-      { loai: 'Từ vựng', hocSinhNoi: 'watch film on TV', sua: 'watch films / watch movies on TV', giaiThich: '“film” đếm được, cần số nhiều hoặc mạo từ.' }
-    ],
-    co: co, diemManh: 'Em nói tự tin, trả lời đúng trọng tâm các câu hỏi và có bố cục rõ ràng.',
-    canCaiThien: 'Cần giữ âm cuối -s/-ed và mở rộng ý bằng ví dụ cụ thể hơn.',
-    nhanXet: 'Em đã hoàn thành bài nói khá tốt, trả lời đủ các câu hỏi và trình bày đúng chủ đề. Em nên chú ý chia động từ với chủ ngữ số ít và đọc rõ âm cuối. Lần sau em thử dùng thêm từ vựng của Unit và câu phức để bài nói ấn tượng hơn nhé!',
-    model: '(giả lập)', luc: mnow()
-  };
-  if (!b.the && b.ai.theNhanDien) b.the = String(b.ai.theNhanDien);
-  b.diemAI = b.ai.tong; b.trangThai = 'ai_cham'; b.gv = null; b.diemGV = null; b.loi = '';
-}
-(function seed() {
-  if (!DEMO) return;
-  const e1 = DB.exams[1], e0 = DB.exams[0];
-  const t1 = mkTone(6, 220), t2 = mkTone(8, 260);
-  DB.files.F1 = t1; DB.files.F2 = t2;
-  const mk = (e, h, st, pub) => {
-    const b = { id: mid('BN'), deId: e.id, hsId: h.id, lop: h.lop, stt: h.stt, hoTen: h.hoTen, the: String(1 + (+h.stt % e.topic.cards.length)), file1: 'F1', dur1: 95 + (+h.stt * 7) % 50, file2: 'F2', dur2: 120 + (+h.stt * 13) % 70,
-      trangThai: 'cho_cham', nguon: 'hs', ngayNop: '2026-12-0' + (1 + +h.stt % 5) + ' 17:3' + h.stt % 10, ai: null, diemAI: null, gv: null, diemGV: null, congBo: false, loi: '' };
-    DB.bai.push(b);
-    if (st !== 'cho_cham') mGrade(b);
-    if (st === 'gv_duyet') { b.gv = { scores: b.ai.cacY.map(x => x.diem), nhanXet: b.ai.nhanXet, ghiChu: '', luc: mnow() }; b.diemGV = b.diemAI; b.trangThai = 'gv_duyet'; b.congBo = !!pub; }
-    return b;
-  };
-  const c7 = DB.hs.filter(h => h.lop === '11A7');
-  ['gv_duyet', 'gv_duyet', 'ai_cham', 'ai_cham', 'cho_cham'].forEach((st, i) => mk(e1, c7[i === 4 ? 5 : i], st, i === 0));
-  mk(e1, DB.hs.find(h => h.lop === '11A8'), 'cho_cham');
-  c7.slice(0, 6).forEach(h => mk(e0, h, 'gv_duyet', true));
-})();
-const MOCK = {
-  config: () => ({ title: DB.settings.title, googleClientId: '', allowSelfRegister: true, classes: [...new Set(DB.hs.map(h => h.lop))].sort() }),
-  login: r => { const h = DB.hs.find(x => x.username === String(r.username).trim().toLowerCase()); if (!h || h.pass !== r.password) throw new Error('Sai tài khoản hoặc mật khẩu.'); return { token: mtok({ role: 'hs', id: h.id }), user: mpub(h) }; },
-  adminLogin: r => { if (r.password !== (DB.adminPw || 'admin123')) throw new Error('Sai mật khẩu giáo viên.'); return { token: mtok({ role: 'admin' }) }; },
-  hsHome: r => {
-    const h = DB.hs.find(x => x.id === mauth(r.token, 'hs').id);
-    const bais = DB.bai.filter(b => b.hsId === h.id);
-    const ex = DB.exams.filter(e => bais.find(b => b.deId === e.id) || (e.trangThai === 'mo' && h.lop.startsWith(e.khoi) && (!e.lops || e.lops.toUpperCase().includes(h.lop))));
-    return { user: mpub(h), exams: ex.map(e => { const b = bais.find(x => x.deId === e.id); return { id: e.id, ten: e.ten, unit: e.unit, khoi: e.khoi, trangThai: e.trangThai,
-      bai: b ? { id: b.id, trangThai: b.trangThai, congBo: b.congBo, ngayNop: b.ngayNop, diem: b.congBo ? mfinal(b) : null } : null }; }) };
-  },
-  changePassword: r => { const h = DB.hs.find(x => x.id === mauth(r.token, 'hs').id); if (h.pass !== r.oldPass) throw new Error('Mật khẩu cũ không đúng.'); h.pass = r.newPass; h.mkBanDau = ''; h.doiMK = false; return { user: mpub(h) }; },
-  startExam: r => {
-    const h = DB.hs.find(x => x.id === mauth(r.token, 'hs').id), e = mex(r.deId);
-    let b = DB.bai.find(x => x.deId === e.id && x.hsId === h.id);
-    if (!b) { b = { id: mid('BN'), deId: e.id, hsId: h.id, lop: h.lop, stt: h.stt, hoTen: h.hoTen, the: String(1 + Math.floor(Math.random() * e.topic.cards.length)), file1: '', dur1: 0, file2: '', dur2: 0, trangThai: 'dang_lam', nguon: 'hs', ngayNop: '', ai: null, diemAI: null, gv: null, diemGV: null, congBo: false, loi: '' }; DB.bai.push(b); }
-    const c = mcard(e, b.the);
-    return { bai: mlite(b), exam: { id: e.id, ten: e.ten, unit: e.unit, khoi: e.khoi, maxGiay1: e.maxGiay1, maxGiay2: e.maxGiay2, social: { questions: e.social.questions }, card: c ? { so: c.so, chuDe: c.chuDe, goiY: c.goiY, thaoLuan: c.thaoLuan } : null } };
-  },
-  uploadAudio: r => { mauth(r.token); const b = mbai(r.baiId), fid = mid('F'); DB.files[fid] = r.b64; b['file' + r.part] = fid; b['dur' + r.part] = Math.round(r.duration); return { fileId: fid }; },
-  submitBai: r => { const who = mauth(r.token); const b = mbai(r.baiId); if (!b.file1 || !b.file2) throw new Error('Cần đủ 2 file ghi âm.'); b.trangThai = 'cho_cham'; b.ngayNop = b.ngayNop || mnow(); let g = false; if (who.role === 'hs' && DB.settings.autoGrade) { mGrade(b); g = true; } return { trangThai: b.trangThai, graded: g }; },
-  myResult: r => {
-    const b = mbai(r.baiId); if (!b.congBo) throw new Error('Thầy cô chưa công bố kết quả.');
-    const e = mex(b.deId), rb = mrub(e), sc = mfinals(b) || [];
-    return { ten: e.ten, unit: e.unit, the: b.the, card: mcard(e, b.the), tong: mfinal(b), cacY: rb.cacY.map((c, i) => ({ y: c.y, ten: c.ten, toiDa: maxOf(c), diem: sc[i], lyDo: b.ai ? b.ai.cacY[i].lyDo : '' })),
-      nhanXet: (b.gv && b.gv.nhanXet) || b.ai.nhanXet, diemManh: b.ai.diemManh, canCaiThien: b.ai.canCaiThien, loiNoiBat: b.ai.loiNoiBat, chepLoi: b.ai.chepLoi };
-  },
-  adminData: r => { mauth(r.token, 'admin'); const lc = {}; DB.hs.forEach(h => lc[h.lop] = (lc[h.lop] || 0) + 1);
-    return { exams: copy(DB.exams), rubrics: copy(DB.rubrics), classes: Object.keys(lc).sort(), lopCount: lc, settings: copy(DB.settings) }; },
-  saveExam: r => { mauth(r.token, 'admin'); const e = copy(r.exam); e.id = e.id || mid('DE'); e.topic.cards = e.topic.cards.filter(c => c.chuDe).map((c, i) => Object.assign(c, { so: i + 1 })); e.lops = String(e.lops || '').toUpperCase();
-    const i = DB.exams.findIndex(x => x.id === e.id); if (i >= 0) DB.exams[i] = e; else DB.exams.push(e); return copy(e); },
-  deleteExam: r => { if (DB.bai.find(b => b.deId === r.id)) throw new Error('Đề đã có bài nộp, chỉ có thể Đóng đề, không xoá được.'); DB.exams = DB.exams.filter(x => x.id !== r.id); return true; },
-  parseExam: r => {
-    const L = lines(r.text), qs = L.filter(l => /\?\s*$/.test(l)).map(l => l.replace(/^[\d.\-)•\s]+/, ''));
-    return { ten: '', unit: '', social: { questions: qs.slice(0, 4), huongCham: '' },
-      topic: { cards: [{ chuDe: (L.find(l => /topic|talk about|describe/i.test(l)) || 'Topic from pasted text').replace(/^.*?:\s*/, ''), goiY: L.filter(l => /^[-•]/.test(l)).map(l => l.replace(/^[-•]\s*/, '')).slice(0, 4), tuVung: ['(bản xem thử: AI thật sẽ đề xuất từ vựng)'], thaoLuan: qs.slice(4, 6) }], huongCham: '' } };
-  },
-  saveRubric: r => { const rb = copy(r.rubric); rb.id = rb.id || mid('RB'); rb.cacY = rb.cacY.map((c, i) => Object.assign(c, { y: i + 1, mucs: c.mucs.sort((a, b) => b.d - a.d) })); const i = DB.rubrics.findIndex(x => x.id === rb.id); if (i >= 0) DB.rubrics[i] = rb; else DB.rubrics.push(rb); return copy(rb); },
-  deleteRubric: r => { if (r.id === 'RB11' || r.id === 'RB12') throw new Error('Không xoá rubric chuẩn.'); DB.rubrics = DB.rubrics.filter(x => x.id !== r.id); return true; },
-  listStudents: r => DB.hs.filter(h => !r.lop || h.lop === r.lop).map(h => Object.assign(mpub(h), { mkBanDau: h.mkBanDau })).sort(bySttM),
-  importStudents: r => r.rows.map(row => {
-    const lop = row.lop.toUpperCase(); let h = DB.hs.find(x => x.lop === lop && x.stt === String(row.stt));
-    if (h) { h.hoTen = row.hoTen; return Object.assign(mpub(h), { moi: false }); }
-    const pw = String(100000 + Math.floor(Math.random() * 900000));
-    h = { id: mid('HS'), lop: lop, stt: String(row.stt), hoTen: row.hoTen, username: (lop + '_' + String(row.stt).padStart(2, '0')).toLowerCase(), pass: pw, mkBanDau: pw, email: '', doiMK: true };
-    DB.hs.push(h); return Object.assign(mpub(h), { mkBanDau: pw, moi: true });
-  }),
-  updateStudent: r => { const h = DB.hs.find(x => x.id === r.hs.id); Object.assign(h, { lop: r.hs.lop.toUpperCase(), stt: r.hs.stt, hoTen: r.hs.hoTen, email: r.hs.email }); return mpub(h); },
-  resetPassword: r => { const h = DB.hs.find(x => x.id === r.id); h.pass = h.mkBanDau = String(100000 + Math.floor(Math.random() * 900000)); h.doiMK = true; return { username: h.username, mkBanDau: h.mkBanDau }; },
-  deleteStudent: r => { if (DB.bai.find(b => b.hsId === r.id)) throw new Error('Học sinh đã có bài nộp, không xoá được.'); DB.hs = DB.hs.filter(h => h.id !== r.id); return true; },
-  listBai: r => { mauth(r.token, 'admin'); const e = mex(r.deId);
-    const lops = String(e.lops || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean);
-    return { bais: DB.bai.filter(b => b.deId === e.id && (!r.lop || b.lop === r.lop)).map(mlite).sort(bySttM),
-      students: DB.hs.filter(h => r.lop ? h.lop === r.lop : (lops.length ? lops.includes(h.lop) : h.lop.startsWith(e.khoi))).map(mpub).sort(bySttM), rubric: copy(mrub(e)) }; },
-  getBai: r => { const b = mbai(r.id), e = mex(b.deId); return Object.assign(mlite(b), { file1: b.file1, file2: b.file2, ai: copy(b.ai), gv: copy(b.gv), card: mcard(e, b.the), rubric: copy(mrub(e)) }); },
-  getAudio: r => ({ b64: DB.files[r.fileId], mime: 'audio/wav' }),
-  createBaiGV: r => { const e = mex(r.deId), h = DB.hs.find(x => x.id === r.hsId); let b = DB.bai.find(x => x.deId === e.id && x.hsId === h.id);
-    if (!b) { b = { id: mid('BN'), deId: e.id, hsId: h.id, lop: h.lop, stt: h.stt, hoTen: h.hoTen, the: r.the || '', file1: '', dur1: 0, file2: '', dur2: 0, trangThai: 'dang_lam', nguon: 'gv', ngayNop: '', ai: null, diemAI: null, gv: null, diemGV: null, congBo: false, loi: '' }; DB.bai.push(b); }
-    else { b.the = r.the || b.the; b.nguon = 'gv'; } return mlite(b); },
-  gradeBai: r => { const b = mbai(r.id); mGrade(b); return mlite(b); },
-  saveReview: r => { const b = mbai(r.id), rb = mrub(mex(b.deId)); if (r.scores.length < rb.cacY.length || r.scores.some(x => x == null)) throw new Error('Cần chọn đủ mức điểm.');
-    b.gv = { scores: r.scores, nhanXet: r.nhanXet, ghiChu: r.ghiChu, luc: mnow() }; b.diemGV = Math.round(r.scores.reduce((a, x) => a + x, 0) * 100) / 100; b.trangThai = 'gv_duyet'; b.congBo = !!r.congBo; return mlite(b); },
-  setPublish: r => { let n = 0; DB.bai.forEach(b => { if (r.ids.includes(b.id) && (!r.value || mfinal(b) != null)) { b.congBo = !!r.value; n++; } }); return { count: n }; },
-  resetBai: r => { DB.bai = DB.bai.filter(b => b.id !== r.id); return true; },
-  saveSettings: r => { const s = r.settings; ['title', 'googleClientId', 'model', 'lopDangKy'].forEach(k => { if (s[k] !== undefined) DB.settings[k] = s[k]; });
-    ['allowSelfRegister', 'autoGrade'].forEach(k => { if (s[k] !== undefined) DB.settings[k] = !!s[k]; }); if (s.delaySec !== undefined) DB.settings.delaySec = +s.delaySec || 0;
-    if (s.apiKey) DB.settings.hasKey = true; if (s.newPassword) DB.adminPw = s.newPassword; DB.settings.googleClientId = ''; return copy(DB.settings); },
-  listModels: () => ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-pro-latest']
-};
-boot();
-</script>
+
+<script>boot();</script>
 </body>
 </html>
